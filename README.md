@@ -2,7 +2,7 @@
 
 A two-sided web novel platform for readers and creators (CS3383 course project), built with Django + SQLite.
 
-> **Extended features (v2)**: resume reading progress, view counts, rankings, recent updates, table of contents, filters by tag / status / word count, volume hierarchy, chapter drafts and scheduled publishing, word counts, author dashboard, writing outline, comment likes / spoilers / multi-level replies, comment translation, automatic reply notifications, following authors, notifications, email verification, password reset, content reports, read-only JSON API, CI, environment-driven settings.
+> **Extended features (v2)**: resume reading progress, view counts, rankings, recent updates, table of contents, filters by tag / status / word count, volume hierarchy, chapter drafts and scheduled publishing, word counts, author dashboard, writing outline, comment likes / spoilers / multi-level replies, on-demand translation (chapter comments, discussion posts and replies), automatic reply notifications, following authors, notifications, email verification, password reset, content reports, read-only JSON API, CI, environment-driven settings.
 > The interface supports **four languages** (English / Traditional Chinese / Japanese / Russian); **265 tests**.
 
 ## Directory layout
@@ -82,7 +82,7 @@ python manage.py runserver
 - **9 English novels**, 37 chapters (*The Lantern Keeper*, *Signal from Ganymede*,
   *The Quiet Street*, *Emberfall*, *The Cartographer's Daughter*, *Neon Rain*,
   *Coffee Before Sunrise*, *Orbital Decay*, *The Ninth House*), each chapter written as real prose.
-- **Multilingual comments** (English, Traditional Chinese, Japanese, Russian, Spanish, French, German, Korean, ...) so the "Translate" button on the chapter page has real content to translate.
+- **Multilingual comments** (English, Traditional Chinese, Japanese, Russian, Spanish, French, German, Korean, ...) so the "Translate" button on the chapter page and the discussion board has real content to translate.
 - Discussion board (multi-level replies and likes), ratings, favorites, follows, reading progress, outlines, notifications and reports.
 - **Idempotent**: re-running it never duplicates rows; for an existing novel it only tops up any missing chapters.
 
@@ -126,8 +126,9 @@ foreach ($l in 'zh_Hant','ja','ru') { python -m tools.compile_po "..\locale\$l\L
 - Plural forms: Japanese `nplurals=1`, Russian `nplurals=3`; `compile_po.py` supports `msgstr[N]`.
 - Category names: the database stores English only (`Fantasy`); the template uses `{{ category.label }}` to
   show the localised category label or `Fantasy` depending on the interface language.
-- Novel content (titles, chapters, summaries) is user data and is **not translated**; comments can instead be
-  translated on demand into the current interface language with the "Translate" button.
+- Novel content (titles, chapters, summaries) is user data and is **not translated**; comments, discussion
+  posts and their replies can instead be translated on demand into the current interface language with the
+  "Translate" button.
 - Language switching: the navbar menu writes the `django_language` cookie; site URLs carry no language prefix.
 - Adding a language: add the code to `settings.LANGUAGES`, create `locale/<code>/LC_MESSAGES/django.po`,
   compile it with `tools.compile_po`, and add the matching service code to
@@ -175,7 +176,7 @@ Dark-mode colours and contrast can be measured in the browser DevTools; reading 
 ## Important notes
 
 - All documentation (`*.md`) is written in English. Chinese/Japanese/Russian text appears only as (a) user-facing UI translations in `locale/*/LC_MESSAGES/django.po`, (b) intentional multilingual demo comments in `seed_demo.py`, and (c) CJK test data in `tests.py`; it is never used for source code, comments, identifiers or the database schema.
-- The "Translate" button on the reader's chapter page calls an external translation service (Google Translate's public endpoint) and needs a network connection.
+- The "Translate" button (on chapter comments **and** on discussion posts and replies) calls an external translation service (Google Translate's public endpoint) and needs a network connection.
 - `opencode.json` contains a plaintext API key and is listed in `.gitignore`; check that it is not tracked before pushing to GitHub.
 - `db.sqlite3` is committed on purpose so the demo data ships with the repository; `media/` and `*.mo` are not tracked.
 - Documentation (`*.md`, `docs/`) is in the project root; code is in `src/`.
