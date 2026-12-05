@@ -1047,6 +1047,7 @@ class Command(BaseCommand):
         self._seed_categories_and_tags()
         users = self._seed_users()
         novels = self._seed_novels(users, rng)
+        self._seed_covers(novels)
         self._seed_comments(users, novels)
         self._seed_ratings_and_favorites(users, novels)
         self._seed_social(users, novels)
@@ -1153,6 +1154,111 @@ class Command(BaseCommand):
             novels[data['title']] = novel
             self.stdout.write('Created novel: %s (%d chapters)' % (novel.title, chapter_count))
         return novels
+
+    # Per-book colour themes (background, accent) for the generated covers.
+    COVER_THEMES = {
+        'The Great Gatsby': ((20, 44, 74), (198, 170, 94)),      # deep navy / gold
+        'Animal Farm': ((92, 46, 30), (222, 196, 132)),          # barn brown / straw
+        'Of Mice and Men': ((74, 92, 58), (231, 220, 180)),      # field green / cream
+        'The Old Man and the Sea': ((18, 78, 110), (222, 231, 224)),  # sea blue / foam
+        'Lord of the Flies': ((96, 40, 34), (232, 205, 160)),    # jungle red / sand
+        'The Turn of the Screw': ((40, 36, 54), (196, 184, 214)),  # gothic purple / grey
+        'Frankenstein': ((28, 52, 44), (170, 214, 188)),         # murky green / mist
+        'The War of the Worlds': ((70, 34, 28), (224, 168, 96)),  # ember / rust
+        'The Time Machine': ((28, 44, 76), (150, 190, 232)),     # dusk blue / sky
+    }
+
+    def _seed_covers(self, novels):
+        """Generate a themed cover JPEG for each novel that has none yet.
+
+        The file is written under MEDIA_ROOT/covers and attached to the novel so
+        the grid and detail pages show real art instead of the text placeholder.
+        Idempotent: an existing cover is left untouched.
+        """
+        from pathlib import Path
+
+        from django.conf import settings
+        from PIL import Image, ImageDraw, ImageFont
+
+        covers_dir = Path(settings.MEDIA_ROOT) / 'covers'
+        covers_dir.mkdir(parents=True, exist_ok=True)
+
+        def _font(size):
+            # Try a few common fonts, else Pillow's default bitmap font.
+            for name in ('DejaVuSerif-Bold.ttf', 'DejaVuSans-Bold.ttf',
+                         'arialbd.ttf', 'arial.ttf', 'timesbd.ttf'):
+                try:
+                    return ImageFont.truetype(name, size)
+                except OSError:
+                    continue
+            try:
+                return ImageFont.load_default(size=size)
+            except TypeError:
+                return ImageFont.load_default()
+
+        def _wrap(draw, text, font, max_width):
+            words, lines, line = text.split(), [], ''
+            for word in words:
+                trial = (line + ' ' + word).strip()
+                if draw.textlength(trial, font=font) <= max_width:
+                    line = trial
+                else:
+                    if line:
+                        lines.append(line)
+                    line = word
+            if line:
+                lines.append(line)
+            return lines
+
+        W, H = 600, 900
+        for index, data in enumerate(NOVELS):
+            novel = novels.get(data['title'])
+            if novel is None or novel.cover:
+                continue
+            bg, accent = self.COVER_THEMES.get(data['title'], ((40, 46, 58), (210, 210, 210)))
+            img = Image.new('RGB', (W, H), bg)
+            draw = ImageDraw.Draw(img)
+            # Vertical gradient wash for depth.
+            for y in range(H):
+                f = y / H
+                shade = tuple(int(c * (0.75 + 0.35 * (1 - f))) for c in bg)
+                draw.line([(0, y), (W, y)], fill=shade)
+            # Accent frame.
+            draw.rectangle([24, 24, W - 24, H - 24], outline=accent, width=4)
+            # Title, wrapped and centred in the upper half.
+            title_font = _font(58)
+            lines = _wrap(draw, data['title'], title_font, W - 120)
+            line_h = title_font.size + 12
+            total_h = line_h * len(lines)
+            y = (H // 2) - total_h - 20
+            for ln in lines:
+                w = draw.textlength(ln, font=title_font)
+                draw.text(((W - w) / 2, y), ln, font=title_font, fill=accent)
+                y += line_h
+            # Divider.
+            draw.line([(W * 0.25, y + 14), (W * 0.75, y + 14)], fill=accent, width=2)
+            # Real author / year.
+            author_font = _font(30)
+            author = data.get('real_author', '')
+            for ln in _wrap(draw, author, author_font, W - 120):
+                w = draw.textlength(ln, font=author_font)
+                draw.text(((W - w) / 2, y + 34), ln, font=author_font,
+                          fill=tuple(min(255, c + 40) for c in accent))
+                y += author_font.size + 8
+            # Small "READING GUIDE" footer.
+            foot_font = _font(20)
+            foot = 'INKWELL  ·  READING GUIDE'
+            w = draw.textlength(foot, font=foot_font)
+            draw.text(((W - w) / 2, H - 70), foot, font=foot_font, fill=accent)
+
+            slug = ''.join(c.lower() if c.isalnum() else '-' for c in data['title'])
+            slug = '-'.join(part for part in slug.split('-') if part)
+            filename = 'covers/%02d-%s.jpg' % (index + 1, slug)
+            path = Path(settings.MEDIA_ROOT) / filename
+            img.save(path, 'JPEG', quality=88)
+            novel.cover.name = filename
+            novel.save(update_fields=['cover'])
+            self.stdout.write('Created cover: %s' % filename)
 
     def _seed_comments(self, users, novels):
         # First pass: top-level comments, keyed by (title, chapter, username).
