@@ -1155,25 +1155,27 @@ class Command(BaseCommand):
             self.stdout.write('Created novel: %s (%d chapters)' % (novel.title, chapter_count))
         return novels
 
-    # Per-book colour themes (background, accent) for the generated covers.
+    # Per-book colour themes (sky top, sky bottom, foreground, accent).
     COVER_THEMES = {
-        'The Great Gatsby': ((20, 44, 74), (198, 170, 94)),      # deep navy / gold
-        'Animal Farm': ((92, 46, 30), (222, 196, 132)),          # barn brown / straw
-        'Of Mice and Men': ((74, 92, 58), (231, 220, 180)),      # field green / cream
-        'The Old Man and the Sea': ((18, 78, 110), (222, 231, 224)),  # sea blue / foam
-        'Lord of the Flies': ((96, 40, 34), (232, 205, 160)),    # jungle red / sand
-        'The Turn of the Screw': ((40, 36, 54), (196, 184, 214)),  # gothic purple / grey
-        'Frankenstein': ((28, 52, 44), (170, 214, 188)),         # murky green / mist
-        'The War of the Worlds': ((70, 34, 28), (224, 168, 96)),  # ember / rust
-        'The Time Machine': ((28, 44, 76), (150, 190, 232)),     # dusk blue / sky
+        'The Great Gatsby': ((10, 20, 48), (46, 62, 104), (8, 12, 26), (86, 230, 160)),
+        'Animal Farm': ((150, 176, 198), (222, 206, 168), (92, 46, 30), (198, 74, 58)),
+        'Of Mice and Men': ((236, 206, 150), (247, 228, 190), (92, 108, 66), (120, 84, 46)),
+        'The Old Man and the Sea': ((236, 176, 104), (250, 224, 168), (18, 78, 110), (246, 250, 252)),
+        'Lord of the Flies': ((120, 150, 120), (232, 205, 160), (34, 74, 50), (206, 92, 54)),
+        'The Turn of the Screw': ((44, 40, 58), (120, 112, 132), (26, 22, 34), (196, 184, 214)),
+        'Frankenstein': ((36, 52, 60), (96, 120, 110), (18, 36, 30), (206, 236, 220)),
+        'The War of the Worlds': ((52, 28, 26), (168, 78, 40), (24, 14, 12), (250, 196, 108)),
+        'The Time Machine': ((24, 34, 64), (86, 86, 128), (18, 18, 34), (236, 180, 96)),
     }
 
     def _seed_covers(self, novels):
-        """Generate a themed cover JPEG for each novel that has none yet.
+        """Generate a scene-illustration cover JPEG for each novel without one.
 
-        The file is written under MEDIA_ROOT/covers and attached to the novel so
-        the grid and detail pages show real art instead of the text placeholder.
-        Idempotent: an existing cover is left untouched.
+        Each book gets its own hand-drawn silhouette scene (sky gradient,
+        landscape, thematic figures) plus the title — no author name — so the
+        book reads as if the demo uploader wrote it. Files land in
+        MEDIA_ROOT/covers and are attached to the novel. Idempotent: a novel
+        that already has a cover is left untouched.
         """
         from pathlib import Path
 
@@ -1184,9 +1186,8 @@ class Command(BaseCommand):
         covers_dir.mkdir(parents=True, exist_ok=True)
 
         def _font(size):
-            # Try a few common fonts, else Pillow's default bitmap font.
             for name in ('DejaVuSerif-Bold.ttf', 'DejaVuSans-Bold.ttf',
-                         'arialbd.ttf', 'arial.ttf', 'timesbd.ttf'):
+                         'georgiab.ttf', 'arialbd.ttf', 'arial.ttf', 'timesbd.ttf'):
                 try:
                     return ImageFont.truetype(name, size)
                 except OSError:
@@ -1210,54 +1211,332 @@ class Command(BaseCommand):
                 lines.append(line)
             return lines
 
+        def _gradient(img, draw, top, bottom):
+            W, H = img.size
+            for y in range(H):
+                f = y / (H - 1)
+                col = tuple(int(top[i] + (bottom[i] - top[i]) * f) for i in range(3))
+                draw.line([(0, y), (W, y)], fill=col)
+
         W, H = 600, 900
+        horizon = int(H * 0.62)
+
+        def _stars(draw, n, seed, top, bottom):
+            import random
+            rnd = random.Random(seed)
+            for _ in range(n):
+                x = rnd.randint(20, W - 20)
+                y = rnd.randint(20, horizon - 40)
+                r = rnd.choice([1, 1, 2])
+                draw.ellipse([x, y, x + r, y + r], fill=(240, 244, 255))
+
+        def scene_gatsby(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['The Great Gatsby']
+            _gradient(img, draw, top, bot)
+            _stars(draw, 90, 1, top, bot)
+            # Distant shore + mansion silhouette.
+            draw.rectangle([0, horizon, W, H], fill=(14, 26, 48))
+            # Mansion block with peaked roof and lit windows.
+            mx, mw = 330, 220
+            draw.rectangle([mx, horizon - 150, mx + mw, horizon], fill=fg)
+            draw.polygon([(mx - 14, horizon - 150), (mx + mw // 2, horizon - 210),
+                          (mx + mw + 14, horizon - 150)], fill=fg)
+            for r in range(3):
+                for c in range(4):
+                    wx = mx + 26 + c * 48
+                    wy = horizon - 130 + r * 40
+                    draw.rectangle([wx, wy, wx + 22, wy + 24], fill=(250, 214, 132))
+            # Water + dock reaching toward the green light.
+            draw.rectangle([0, horizon - 6, mx, horizon + 6], fill=(10, 20, 40))
+            draw.line([(0, horizon), (mx - 20, horizon)], fill=(60, 84, 120), width=4)
+            # Green light at the far dock end.
+            draw.ellipse([44, horizon - 16, 56, horizon - 4], fill=accent)
+            draw.ellipse([40, horizon - 20, 60, horizon], outline=accent, width=2)
+
+        def scene_animal_farm(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['Animal Farm']
+            _gradient(img, draw, top, bot)
+            draw.rectangle([0, horizon, W, H], fill=(150, 138, 96))
+            # Rolling field line.
+            draw.polygon([(0, horizon + 30), (W, horizon - 10), (W, H), (0, H)],
+                         fill=(168, 152, 104))
+            # Barn.
+            bx, bw = 170, 260
+            draw.rectangle([bx, horizon - 170, bx + bw, horizon], fill=fg)
+            draw.polygon([(bx - 20, horizon - 170), (bx + bw // 2, horizon - 250),
+                          (bx + bw + 20, horizon - 170)], fill=(72, 34, 22))
+            # Barn door.
+            draw.rectangle([bx + bw // 2 - 36, horizon - 92, bx + bw // 2 + 36, horizon],
+                           fill=(52, 24, 16))
+            # White X on the door (classic barn).
+            draw.line([(bx + bw // 2 - 36, horizon - 92), (bx + bw // 2 + 36, horizon)],
+                      fill=(220, 210, 186), width=4)
+            draw.line([(bx + bw // 2 + 36, horizon - 92), (bx + bw // 2 - 36, horizon)],
+                      fill=(220, 210, 186), width=4)
+            # Pig silhouettes in front.
+            for px in (90, 150, 470, 520):
+                draw.ellipse([px, horizon - 26, px + 54, horizon + 6], fill=(44, 24, 18))
+                draw.ellipse([px + 44, horizon - 22, px + 64, horizon - 2], fill=(44, 24, 18))
+            # Rising sun accent.
+            draw.ellipse([W - 150, 70, W - 30, 190], fill=accent)
+
+        def scene_mice(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['Of Mice and Men']
+            _gradient(img, draw, top, bot)
+            # Sun.
+            draw.ellipse([W // 2 - 90, 150, W // 2 + 90, 330], fill=(250, 226, 160))
+            # Hills.
+            draw.polygon([(0, horizon), (W, horizon - 40), (W, H), (0, H)],
+                         fill=(172, 168, 104))
+            draw.polygon([(0, horizon + 40), (W, horizon + 10), (W, H), (0, H)],
+                         fill=(120, 134, 78))
+            # River running to the horizon.
+            draw.polygon([(W * 0.28, H), (W * 0.5, horizon + 20),
+                          (W * 0.68, horizon + 30), (W * 0.52, H)], fill=(78, 128, 152))
+            draw.polygon([(W * 0.30, H), (W * 0.51, horizon + 26),
+                          (W * 0.64, horizon + 34), (W * 0.50, H)],
+                         outline=(214, 232, 236), width=3)
+            # Big tree on the right.
+            draw.rectangle([W - 128, horizon - 30, W - 112, horizon + 150],
+                           fill=(72, 52, 30))
+            draw.ellipse([W - 220, horizon - 140, W - 20, horizon + 30],
+                         fill=(88, 116, 58))
+            # Two figures seated by the river: a large gentle one and a smaller one.
+            base = horizon + 56
+            # Larger figure (Lennie).
+            draw.ellipse([200, base - 120, 268, base - 52], fill=fg)          # head
+            draw.polygon([(196, base - 60), (272, base - 60),
+                          (286, base), (182, base)], fill=fg)                    # body
+            draw.polygon([(286, base - 40), (330, base - 20),
+                          (322, base + 4), (284, base)], fill=fg)                # arm
+            # Smaller figure (George).
+            draw.ellipse([320, base - 104, 372, base - 52], fill=fg)
+            draw.polygon([(316, base - 58), (376, base - 58),
+                          (386, base), (306, base)], fill=fg)
+            # Hats.
+            draw.ellipse([196, base - 132, 272, base - 104], fill=(60, 46, 32))
+            draw.ellipse([316, base - 116, 376, base - 92], fill=(60, 46, 32))
+
+        def scene_old_man(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['The Old Man and the Sea']
+            _gradient(img, draw, top, bot)
+            # Sun low over the sea.
+            draw.ellipse([W // 2 - 110, horizon - 150, W // 2 + 110, horizon + 70],
+                         fill=(252, 236, 190))
+            # Sea.
+            draw.rectangle([0, horizon, W, H], fill=(20, 86, 120))
+            for y in range(horizon, H, 26):
+                draw.line([(0, y), (W, y - 6)], fill=(28, 100, 136), width=3)
+            # Skiff silhouette.
+            sx, sy = 150, horizon + 90
+            draw.polygon([(sx, sy), (sx + 160, sy), (sx + 132, sy + 34),
+                          (sx + 24, sy + 34)], fill=(14, 40, 56))
+            # Old man seated, back bent, holding line.
+            draw.ellipse([sx + 92, sy - 44, sx + 124, sy - 12], fill=(18, 30, 40))
+            draw.polygon([(sx + 96, sy - 16), (sx + 120, sy - 16),
+                          (sx + 128, sy + 8), (sx + 90, sy + 8)], fill=(18, 30, 40))
+            draw.line([(sx + 118, sy - 30), (sx + 250, sy - 150)], fill=accent, width=2)
+            # Leaping marlin.
+            fx, fy = 330, horizon - 40
+            draw.polygon([(fx, fy + 20), (fx + 150, fy - 60), (fx + 260, fy + 10),
+                          (fx + 150, fy + 30)], fill=(230, 238, 244))
+            draw.polygon([(fx + 250, fy + 6), (fx + 320, fy - 30), (fx + 320, fy + 40)],
+                         fill=(210, 222, 232))
+            draw.ellipse([fx + 40, fy + 4, fx + 56, fy + 20], fill=(20, 40, 56))
+
+        def scene_flies(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['Lord of the Flies']
+            _gradient(img, draw, top, bot)
+            # Sea strip.
+            draw.rectangle([0, horizon - 120, W, horizon], fill=(60, 120, 140))
+            # Mountain with smoke.
+            draw.polygon([(0, horizon), (220, 180), (460, horizon)], fill=(54, 78, 58))
+            draw.polygon([(200, 190), (260, 110), (340, 200)], fill=(44, 64, 48))
+            smoke = [(W // 2 + i * 6, 120 - i * 5) for i in range(10)]
+            for i, (sx, sy) in enumerate(smoke):
+                r = 14 + i * 3
+                draw.ellipse([sx - r, sy - r, sx + r, sy + r],
+                             outline=(150, 150, 150), width=2)
+            # Beach.
+            draw.polygon([(0, horizon), (W, horizon - 10), (W, H), (0, H)],
+                         fill=(206, 186, 140))
+            draw.rectangle([0, horizon - 20, W, horizon], fill=(60, 120, 140))
+            # Boy blowing conch.
+            bx, by = 250, horizon + 130
+            draw.ellipse([bx, by - 40, bx + 34, by - 6], fill=fg)
+            draw.polygon([(bx + 4, by - 4), (bx + 30, by - 4),
+                          (bx + 38, by + 70), (bx - 4, by + 70)], fill=fg)
+            draw.ellipse([bx + 30, by - 30, bx + 60, by - 10], fill=(234, 224, 200))
+
+        def scene_screw(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['The Turn of the Screw']
+            _gradient(img, draw, top, bot)
+            # Moon.
+            draw.ellipse([80, 90, 180, 190], fill=(214, 206, 224))
+            # Manor.
+            draw.rectangle([0, horizon, W, H], fill=(20, 18, 28))
+            bx, bw = 150, 300
+            draw.rectangle([bx, horizon - 200, bx + bw, horizon], fill=fg)
+            draw.polygon([(bx - 16, horizon - 200), (bx + bw // 2, horizon - 260),
+                          (bx + bw + 16, horizon - 200)], fill=fg)
+            # Tower on the roof with a standing figure.
+            tx = bx + bw - 60
+            draw.rectangle([tx, horizon - 300, tx + 60, horizon - 200], fill=fg)
+            draw.polygon([(tx - 8, horizon - 300), (tx + 30, horizon - 340),
+                          (tx + 68, horizon - 300)], fill=fg)
+            draw.ellipse([tx + 22, horizon - 330, tx + 38, horizon - 314], fill=(10, 8, 14))
+            # Lit windows.
+            for wx in (bx + 40, bx + 120, bx + 200):
+                draw.rectangle([wx, horizon - 150, wx + 30, horizon - 100],
+                               fill=(240, 200, 120))
+            # Misty lake in front.
+            draw.rectangle([0, horizon, W, H], fill=(54, 58, 74))
+            draw.ellipse([W - 160, horizon + 30, W - 20, horizon + 100],
+                         outline=(120, 124, 144), width=2)
+
+        def scene_frankenstein(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['Frankenstein']
+            _gradient(img, draw, top, bot)
+            # Lightning bolts.
+            for lx in (90, 500):
+                draw.line([(lx, 40), (lx + 40, 150), (lx + 10, 160), (lx + 60, 260)],
+                          fill=(210, 240, 220), width=4)
+            # Laboratory / gothic window.
+            draw.rectangle([130, 120, 470, 560], fill=(10, 24, 20))
+            draw.rectangle([130, 120, 470, 560], outline=(150, 190, 172), width=6)
+            draw.line([(300, 120), (300, 560)], fill=(150, 190, 172), width=4)
+            draw.line([(130, 340), (470, 340)], fill=(150, 190, 172), width=4)
+            draw.arc([150, 150, 290, 330], 200, 340, fill=(150, 190, 172), width=4)
+            draw.arc([310, 150, 450, 330], 200, 340, fill=(150, 190, 172), width=4)
+            # Floor + shrouded figure.
+            draw.rectangle([0, 600, W, H], fill=(12, 22, 18))
+            fx = 360
+            draw.ellipse([fx, 470, fx + 90, 560], fill=(6, 14, 10))
+            draw.polygon([(fx + 4, 540), (fx + 86, 540), (fx + 100, 720),
+                          (fx - 10, 720)], fill=(6, 14, 10))
+            # Scientist silhouette.
+            sx, sy = 170, 560
+            draw.ellipse([sx, sy, sx + 44, sy + 44], fill=(4, 10, 8))
+            draw.polygon([(sx + 2, sy + 40), (sx + 42, sy + 40),
+                          (sx + 56, sy + 150), (sx - 12, sy + 150)], fill=(4, 10, 8))
+
+        def scene_war(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['The War of the Worlds']
+            _gradient(img, draw, top, bot)
+            # Burning sky glow.
+            draw.ellipse([W // 2 - 220, horizon - 260, W // 2 + 220, horizon - 20],
+                         fill=(210, 110, 50))
+            draw.rectangle([0, horizon, W, H], fill=(30, 18, 14))
+            # Distant town silhouettes + flames.
+            for x in range(0, W, 60):
+                h = 40 + (x * 7) % 80
+                draw.rectangle([x, horizon - h, x + 46, horizon], fill=(16, 10, 8))
+            for fx in (80, 240, 420, 520):
+                draw.polygon([(fx, horizon - 30), (fx + 18, horizon - 90),
+                              (fx + 36, horizon - 30)], fill=(250, 150, 60))
+            # Martian tripod.
+            cx = 320
+            draw.ellipse([cx - 60, 200, cx + 60, 300], fill=fg)
+            draw.line([(cx - 40, 290), (cx - 150, 620)], fill=fg, width=14)
+            draw.line([(cx + 40, 290), (cx + 170, 620)], fill=fg, width=14)
+            draw.line([(cx, 290), (cx + 10, 640)], fill=fg, width=14)
+            draw.ellipse([cx - 44, 236, cx - 20, 260], fill=(250, 210, 120))
+            draw.ellipse([cx + 20, 236, cx + 44, 260], fill=(250, 210, 120))
+            # Heat-ray beam.
+            draw.polygon([(cx - 22, 250), (cx + 22, 250), (cx + 90, 120),
+                          (cx - 90, 120)], fill=(252, 240, 170))
+            draw.polygon([(cx - 12, 250), (cx + 12, 250), (cx + 60, 150),
+                          (cx - 60, 150)], fill=(255, 250, 220))
+
+        def scene_time(img, draw):
+            top, bot, fg, accent = self.COVER_THEMES['The Time Machine']
+            _gradient(img, draw, top, bot)
+            # Far-future red sun.
+            draw.ellipse([W // 2 - 110, 150, W // 2 + 110, 370], fill=(214, 96, 60))
+            # Time vortex rings.
+            for r in range(60, 300, 28):
+                draw.arc([W // 2 - r, 260 - r // 2, W // 2 + r, 260 + r // 2],
+                         200, 340, fill=(190, 200, 244), width=2)
+            # Desolate far-future horizon.
+            draw.polygon([(0, horizon), (W // 3, horizon - 40),
+                          (W, horizon - 10), (W, H), (0, H)], fill=(24, 22, 32))
+            # Brass time machine: a spoked wheel on a small saddle, fully above the plate.
+            cx, cy, rad = W // 2, horizon - 40, 150
+            draw.ellipse([cx - rad - 14, cy - rad - 14, cx + rad + 14, cy + rad + 14],
+                         fill=(34, 26, 16))
+            draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad],
+                         outline=accent, width=10)
+            import math
+            for k in range(8):
+                a = math.radians(k * 45)
+                draw.line([(cx, cy), (cx + rad * math.cos(a), cy + rad * math.sin(a))],
+                          fill=accent, width=5)
+            draw.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=accent)
+            draw.ellipse([cx - 16, cy - 16, cx + 16, cy + 16], fill=(34, 26, 16))
+            # Lever / control rod.
+            draw.line([(cx, cy - rad - 14), (cx, cy - rad - 60)], fill=accent, width=6)
+            draw.ellipse([cx - 10, cy - rad - 74, cx + 10, cy - rad - 54], fill=accent)
+            # Small saddle base on the horizon.
+            draw.polygon([(cx - 60, cy + rad + 20), (cx + 60, cy + rad + 20),
+                          (cx + 80, cy + rad + 70), (cx - 80, cy + rad + 70)],
+                         fill=(34, 26, 16))
+
+        SCENES = {
+            'The Great Gatsby': scene_gatsby,
+            'Animal Farm': scene_animal_farm,
+            'Of Mice and Men': scene_mice,
+            'The Old Man and the Sea': scene_old_man,
+            'Lord of the Flies': scene_flies,
+            'The Turn of the Screw': scene_screw,
+            'Frankenstein': scene_frankenstein,
+            'The War of the Worlds': scene_war,
+            'The Time Machine': scene_time,
+        }
+
         for index, data in enumerate(NOVELS):
             novel = novels.get(data['title'])
-            if novel is None or novel.cover:
+            if novel is None:
                 continue
-            bg, accent = self.COVER_THEMES.get(data['title'], ((40, 46, 58), (210, 210, 210)))
-            img = Image.new('RGB', (W, H), bg)
-            draw = ImageDraw.Draw(img)
-            # Vertical gradient wash for depth.
-            for y in range(H):
-                f = y / H
-                shade = tuple(int(c * (0.75 + 0.35 * (1 - f))) for c in bg)
-                draw.line([(0, y), (W, y)], fill=shade)
-            # Accent frame.
-            draw.rectangle([24, 24, W - 24, H - 24], outline=accent, width=4)
-            # Title, wrapped and centred in the upper half.
-            title_font = _font(58)
-            lines = _wrap(draw, data['title'], title_font, W - 120)
-            line_h = title_font.size + 12
-            total_h = line_h * len(lines)
-            y = (H // 2) - total_h - 20
-            for ln in lines:
-                w = draw.textlength(ln, font=title_font)
-                draw.text(((W - w) / 2, y), ln, font=title_font, fill=accent)
-                y += line_h
-            # Divider.
-            draw.line([(W * 0.25, y + 14), (W * 0.75, y + 14)], fill=accent, width=2)
-            # Real author / year.
-            author_font = _font(30)
-            author = data.get('real_author', '')
-            for ln in _wrap(draw, author, author_font, W - 120):
-                w = draw.textlength(ln, font=author_font)
-                draw.text(((W - w) / 2, y + 34), ln, font=author_font,
-                          fill=tuple(min(255, c + 40) for c in accent))
-                y += author_font.size + 8
-            # Small "READING GUIDE" footer.
-            foot_font = _font(20)
-            foot = 'INKWELL  ·  READING GUIDE'
-            w = draw.textlength(foot, font=foot_font)
-            draw.text(((W - w) / 2, H - 70), foot, font=foot_font, fill=accent)
-
             slug = ''.join(c.lower() if c.isalnum() else '-' for c in data['title'])
             slug = '-'.join(part for part in slug.split('-') if part)
             filename = 'covers/%02d-%s.jpg' % (index + 1, slug)
+            # Regenerate when there is no cover, or when the existing cover is a
+            # previous title-only placeholder we are replacing with a scene.
+            if novel.cover and novel.cover.name != filename:
+                continue
+            scene = SCENES.get(data['title'])
+            if scene is None:
+                continue
+
+            img = Image.new('RGB', (W, H))
+            draw = ImageDraw.Draw(img)
+            scene(img, draw)
+            accent = self.COVER_THEMES[data['title']][3]
+
+            # Bottom title plate for legibility.
+            plate_top = int(H * 0.70)
+            for y in range(plate_top, H):
+                f = (y - plate_top) / (H - plate_top)
+                draw.line([(0, y), (W, y)],
+                          fill=(int(6 + 10 * f), int(8 + 10 * f), int(12 + 10 * f)))
+            draw.line([(W * 0.22, plate_top + 22), (W * 0.78, plate_top + 22)],
+                      fill=accent, width=2)
+            # Title only (no author): pretend the uploader wrote it.
+            title_font = _font(56)
+            lines = _wrap(draw, data['title'], title_font, W - 120)
+            line_h = title_font.size + 12
+            total_h = line_h * len(lines)
+            y = plate_top + (H - plate_top - total_h) / 2
+            for ln in lines:
+                w = draw.textlength(ln, font=title_font)
+                draw.text(((W - w) / 2, y), ln, font=title_font, fill=(244, 240, 232))
+                y += line_h
+
             path = Path(settings.MEDIA_ROOT) / filename
             img.save(path, 'JPEG', quality=88)
-            novel.cover.name = filename
-            novel.save(update_fields=['cover'])
+            if novel.cover.name != filename:
+                novel.cover.name = filename
+                novel.save(update_fields=['cover'])
             self.stdout.write('Created cover: %s' % filename)
 
     def _seed_comments(self, users, novels):
