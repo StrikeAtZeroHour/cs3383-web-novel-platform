@@ -696,6 +696,83 @@ class CommentTranslateEndpointTests(TestCase):
         self.assertContains(r, f"/comments/{self.comment.pk}/translate/")
 
 
+class DiscussionTranslateViewTests(TestCase):
+    """Translate endpoints for discussion posts and their replies."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = make_user(username="txdisc")
+        self.cat = Category.objects.create(name="Fantasy")
+        self.novel = make_novel(self.user, self.cat, title="TxD")
+        self.chapter = Chapter.objects.create(
+            novel=self.novel, title="c", content="x", order=1)
+        self.discussion = Discussion.objects.create(
+            user=self.user, title="Salut", body="Bonjour le monde")
+        self.reply = DiscussionReply.objects.create(
+            discussion=self.discussion, user=self.user, content="Merci beaucoup")
+
+    def test_discussion_translate_returns_json(self):
+        with _patch_backends(google_json=lambda text, target: "Hello world"):
+            r = self.client.post(f"/discussions/{self.discussion.pk}/translate/")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["translated"], "Hello world")
+
+    def test_discussion_translate_requires_post(self):
+        r = self.client.get(f"/discussions/{self.discussion.pk}/translate/")
+        self.assertEqual(r.status_code, 405)
+
+    def test_discussion_translate_unknown_404(self):
+        r = self.client.post("/discussions/999999/translate/")
+        self.assertEqual(r.status_code, 404)
+
+    def test_discussion_translate_inactive_404(self):
+        self.discussion.is_active = False
+        self.discussion.save()
+        r = self.client.post(f"/discussions/{self.discussion.pk}/translate/")
+        self.assertEqual(r.status_code, 404)
+
+    def test_discussion_translate_backend_failure_returns_502(self):
+        def boom(text, target):
+            raise RuntimeError("fail")
+
+        with _patch_backends(google_json=boom, deep_translator=boom):
+            r = self.client.post(f"/discussions/{self.discussion.pk}/translate/")
+        self.assertEqual(r.status_code, 502)
+        self.assertFalse(r.json()["ok"])
+
+    def test_discussion_reply_translate_returns_json(self):
+        with _patch_backends(google_json=lambda text, target: "Thank you"):
+            r = self.client.post(
+                f"/discussion-replies/{self.reply.pk}/translate/")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["translated"], "Thank you")
+
+    def test_discussion_reply_translate_requires_post(self):
+        r = self.client.get(f"/discussion-replies/{self.reply.pk}/translate/")
+        self.assertEqual(r.status_code, 405)
+
+    def test_discussion_reply_translate_unknown_404(self):
+        r = self.client.post("/discussion-replies/999999/translate/")
+        self.assertEqual(r.status_code, 404)
+
+    def test_discussion_reply_translate_inactive_404(self):
+        self.reply.is_active = False
+        self.reply.save()
+        r = self.client.post(f"/discussion-replies/{self.reply.pk}/translate/")
+        self.assertEqual(r.status_code, 404)
+
+    def test_discussion_page_shows_translate_buttons(self):
+        r = self.client.get(f"/discussions/{self.discussion.pk}/")
+        self.assertContains(
+            r, f"/discussions/{self.discussion.pk}/translate/")
+        self.assertContains(
+            r, f"/discussion-replies/{self.reply.pk}/translate/")
+
+
 # =====================================================================
 # Discussion board
 # =====================================================================

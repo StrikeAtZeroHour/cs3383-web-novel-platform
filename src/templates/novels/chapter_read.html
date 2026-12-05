@@ -205,42 +205,7 @@
     }
     window.addEventListener('scroll', updateBar, { passive: true });
     updateBar();
-
-    // Translate a comment into the reader's current UI language (x.com style).
-    function getCookie(name) {
-      var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
-      return m ? decodeURIComponent(m.pop()) : '';
-    }
-    document.querySelectorAll('[data-translate-url]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = btn.closest('.comment-item, .comment-replies');
-        var out = card ? card.querySelector('[data-translation-output]') : null;
-        if (!out) return;
-        if (!out.classList.contains('d-none')) {
-          out.classList.add('d-none');
-          btn.textContent = btn.getAttribute('data-label-show');
-          return;
-        }
-        if (btn.disabled) return;
-        btn.disabled = true;
-        fetch(btn.getAttribute('data-translate-url'), {
-          method: 'POST',
-          headers: { 'X-CSRFToken': getCookie('csrftoken') }
-        }).then(function (r) { return r.json(); }).then(function (data) {
-          if (data.ok) {
-            out.textContent = '🌐 ' + data.translated;
-            out.classList.remove('d-none');
-            btn.textContent = btn.getAttribute('data-label-hide');
-          } else {
-            out.textContent = data.error || '{% trans "Translation failed." %}';
-            out.classList.remove('d-none');
-          }
-        }).catch(function () {
-          out.textContent = '{% trans "Translation failed." %}';
-          out.classList.remove('d-none');
-        }).finally(function () { btn.disabled = false; });
-      });
-    });
   })();
 </script>
+{% include "interaction/_translate_script.html" %}
 {% endblock %}

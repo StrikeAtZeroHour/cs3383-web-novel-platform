@@ -164,21 +164,41 @@ def comment_like_toggle(request, pk):
 
 # ---------------------------------------------------------------- translation
 
-@require_POST
-def comment_translate(request, pk):
-    """Translate a comment into the reader's current UI language (like x.com).
+def _translate_response(text):
+    """Translate `text` into the active UI language and return the JSON reply.
 
-    Returns JSON `{ok, translated, target}`. No login is required because the
-    comment is already public; rate-limited only by the cache.
+    Shared by the comment / discussion / discussion-reply endpoints so the
+    `{ok, translated, target}` contract (and the 502 failure shape) is always
+    the same. No login is required because the source text is already public.
     """
-    comment = get_object_or_404(Comment.objects.active(), pk=pk)
     target = target_language_code()
     try:
-        translated = translate_text(comment.content)
+        translated = translate_text(text)
     except TranslationError as exc:
         return JsonResponse(
             {'ok': False, 'error': str(exc), 'target': target}, status=502)
     return JsonResponse({'ok': True, 'translated': translated, 'target': target})
+
+
+@require_POST
+def comment_translate(request, pk):
+    """Translate a comment into the reader's current UI language (like x.com)."""
+    comment = get_object_or_404(Comment.objects.active(), pk=pk)
+    return _translate_response(comment.content)
+
+
+@require_POST
+def discussion_translate(request, pk):
+    """Translate a discussion post's body into the reader's current language."""
+    discussion = get_object_or_404(Discussion, pk=pk, is_active=True)
+    return _translate_response(discussion.body)
+
+
+@require_POST
+def discussion_reply_translate(request, pk):
+    """Translate a discussion reply into the reader's current language."""
+    reply = get_object_or_404(DiscussionReply, pk=pk, is_active=True)
+    return _translate_response(reply.content)
 
 
 # ---------------------------------------------------------------- follow

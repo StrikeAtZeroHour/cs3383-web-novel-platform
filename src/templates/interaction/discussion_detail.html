@@ -38,7 +38,15 @@
       {% endif %}
     </div>
   </div>
-  <div class="mt-3" style="white-space: pre-wrap;">{{ discussion.body }}</div>
+  <div class="mt-3 discussion-body" data-translation-scope>
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div style="white-space: pre-wrap;">{{ discussion.body }}</div>
+      <button class="btn btn-sm btn-link p-0 meta-sm flex-shrink-0" type="button"
+              data-translate-url="{% url 'interaction:discussion_translate' discussion.pk %}"
+              data-label-show="{% trans 'Translate' %}" data-label-hide="{% trans 'Hide translation' %}">{% trans "Translate" %}</button>
+    </div>
+    <div class="meta-sm mt-1 d-none fst-italic" data-translation-output></div>
+  </div>
 
   {% if user.is_authenticated %}
     <details class="mt-3">
@@ -70,4 +78,8 @@
 {% empty %}
   <div class="empty-state"><span class="emoji">💬</span>{% trans "No replies yet." %}</div>
 {% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+{% include "interaction/_translate_script.html" %}
 {% endblock %}

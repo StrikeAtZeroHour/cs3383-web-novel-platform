@@ -6,6 +6,9 @@
       <span class="meta-sm ms-2">{{ reply.created_at|date:"Y-m-d H:i" }}</span>
     </div>
     <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-sm btn-link p-0 meta-sm" type="button"
+              data-translate-url="{% url 'interaction:discussion_reply_translate' reply.pk %}"
+              data-label-show="{% trans 'Translate' %}" data-label-hide="{% trans 'Hide translation' %}">{% trans "Translate" %}</button>
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'interaction:discussion_reply_like' reply.pk %}">{% csrf_token %}
           <button class="btn btn-sm btn-outline-secondary tap" type="submit" aria-label="{% trans 'Like' %}">♥ {{ reply.likes.count }}</button>
@@ -16,6 +19,7 @@
     </div>
   </div>
   <div class="mt-1" style="white-space: pre-wrap;">{{ reply.content }}</div>
+  <div class="meta-sm mt-1 d-none fst-italic" data-translation-output></div>
 
   {% if user.is_authenticated %}
     <details class="mt-1">

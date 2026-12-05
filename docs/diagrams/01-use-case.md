@@ -225,7 +225,7 @@ flowchart LR
 | Reply to Comment | Multi-level reply (**generalizes** `Post Comment`: it is a comment with a `parent`) | D6 | `Comment` |
 | Delete Own Comment | The author or an admin can delete (a separate use case, with no extension relationship to posting) | D4 | `Comment`, `PermissionStrategy` |
 | Rate Novel 1-5 | One rating per user per novel; can be changed | D7 | `Rating` |
-| Translate Content | On-demand translation of a comment / discussion into the current UI language (`<<extend>>` `Post Comment`, no login) | v2 community | `TranslationService` |
+| Translate Content | On-demand translation of a chapter comment, a discussion post or a discussion reply into the current UI language (`<<extend>>` `Post Comment`; no login) | v2 community | `TranslationService` |
 
 ### 4. Creation (login required)
 

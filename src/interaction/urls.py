@@ -35,6 +35,16 @@ urlpatterns = [
         views.comment_translate,
         name='comment_translate',
     ),
+    path(
+        'discussions/<int:pk>/translate/',
+        views.discussion_translate,
+        name='discussion_translate',
+    ),
+    path(
+        'discussion-replies/<int:pk>/translate/',
+        views.discussion_reply_translate,
+        name='discussion_reply_translate',
+    ),
 
     # --- Follow ---
     path('users/<str:username>/follow/', views.follow_toggle, name='follow_toggle'),
