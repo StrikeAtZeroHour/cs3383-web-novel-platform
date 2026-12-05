@@ -22,7 +22,7 @@
 | Frontend styling | Bootstrap | 5.x (CDN) | Responsive UI, no build step |
 | Template engine | Django Templates | Built-in | Server-side rendering |
 | i18n | Django i18n + gettext | Django built-in + gettext **1.0** support | UI switching between English / Traditional Chinese / Japanese / Russian; `.po` ↔ `.mo` compilation |
-| Test framework | Django `TestCase` (unittest) | Built-in | Automated tests, 265 cases |
+| Test framework | Django `TestCase` (unittest) | Built-in | Automated tests, 275 cases |
 
 ## Python packages (actually installed in the `.venv` virtual environment)
 

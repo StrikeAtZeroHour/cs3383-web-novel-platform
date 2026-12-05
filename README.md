@@ -3,7 +3,7 @@
 A two-sided web novel platform for readers and creators (CS3383 course project), built with Django + SQLite.
 
 > **Extended features (v2)**: resume reading progress, view counts, rankings, recent updates, table of contents, filters by tag / status / word count, volume hierarchy, chapter drafts and scheduled publishing, word counts, author dashboard, writing outline, comment likes / spoilers / multi-level replies, on-demand translation (chapter comments, discussion posts and replies), automatic reply notifications, following authors, notifications, email verification, password reset, content reports, read-only JSON API, CI, environment-driven settings.
-> The interface supports **four languages** (English / Traditional Chinese / Japanese / Russian); **265 tests**.
+> The interface supports **four languages** (English / Traditional Chinese / Japanese / Russian); **275 tests** with **99.7% branch coverage**.
 
 ## Directory layout
 
@@ -98,7 +98,7 @@ python manage.py createsuperuser           # create an admin
 
 ### Testing and coverage (VS Code)
 
-**265 test cases** across `accounts` / `interaction` / `novels`. Two ways to run them:
+**275 test cases** across `accounts` / `interaction` / `novels` / `config`. Two ways to run them:
 
 ```powershell
 cd src

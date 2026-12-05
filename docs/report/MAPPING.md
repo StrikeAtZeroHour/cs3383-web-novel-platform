@@ -4,10 +4,10 @@ This file maps the eight sections of `Final_Report_Marking_Scheme.docx` onto the
 
 ## Quick numbers
 
-- Requirements: 39 (27 must + 9 should + 3 bonus) **all implemented**, plus v2 extensions
-- Tests: **265**, `coverage --branch` **100%** (statements / branches, 0 missed)
-- Models: 13 custom tables (+ Django's built-in `auth_user`)
-- Endpoints: about 40 (HTML + 1 read-only JSON API group)
+- Requirements: 39 (28 must + 9 should + 2 nice-to-have) **all implemented**, plus 16 v2 extensions
+- Tests: **275**, `coverage --branch` **99.7%** (1,320 statements / 204 branches, 4 statements + 1 partial branch uncovered — optional `deep-translator` backend and its allow-list guard)
+- Models: 16 custom tables (+ Django's built-in `auth_user`)
+- Endpoints: about 60 (57 real URL patterns; HTML + 1 read-only JSON API group)
 - Bug Reports: **12** (`docs/bug-reports/README.md`)
 - UI languages: **4** (English / Traditional Chinese / Japanese / Russian, 307 catalogue entries each)
 - Screenshots: **42** (`docs/screenshots/`, 7 pages × 3 widths × light/dark)
@@ -20,14 +20,14 @@ This file maps the eight sections of `Final_Report_Marking_Scheme.docx` onto the
 | **Project Plan (10)** | Tech stack, scope (in/out), constraints, definition of done, v2 extensions table | `agent.md`, `README.md` |
 | **Analysis and Design (20)** | Use Case diagram, UML Class diagram, ER diagram, Sequence diagrams SD-1 to SD-12 | `docs/diagrams/01–04` |
 | **Implementation (20)** | Three-layer apps (views/service/forms/models), `NovelService`, permission Strategy pattern, v2 modules; AI vs. human contribution notes | `src/accounts`, `src/novels`, `src/interaction` |
-| **Test Cases (20)** | 265 tests (`manage.py test` / `pytest`), 100% coverage, behaviour map in `TEST_COVERAGE.md` | `src/*/tests.py`, `src/TEST_COVERAGE.md` |
+| **Test Cases (20)** | 275 tests (`manage.py test` / `pytest`), 99.7% branch coverage, behaviour map in `TEST_COVERAGE.md` | `src/*/tests.py`, `src/TEST_COVERAGE.md` |
 | **Bug Report (10)** | 12 reports with reproduction / expected / actual / root cause / fix / verification | `docs/bug-reports/README.md` |
 | **Weekly Activity (10)** | Needs each member's weekly log (template below) | To be filled in |
 
 ## Suggested report chapter → diagrams / evidence
 
 - System architecture: `docs/diagrams/02-class-diagram.md` (including v2 classes)
-- Database design: `docs/diagrams/03-er-diagram.md` (13 tables, FKs / indexes / constraints)
+- Database design: `docs/diagrams/03-er-diagram.md` (16 tables, FKs / indexes / constraints)
 - Use cases: `docs/diagrams/01-use-case.md` (core + v2 use case tables)
 - Dynamic behaviour: `docs/diagrams/04-sequence.md` (SD-1 to SD-12)
 - UI design: "UI design system" section of `README.md` + `docs/screenshots/`

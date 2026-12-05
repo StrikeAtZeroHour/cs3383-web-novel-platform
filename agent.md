@@ -99,7 +99,7 @@ This is a **CS3383 course project** positioned as a **working prototype**. The g
 | **Administration** | Manage all data through Django Admin, take down offending content, **report queue** |
 | **Languages** | English, Traditional Chinese, Japanese and Russian UI (Django i18n); interface text is translated, user content is not |
 | **Integration** | **Read-only JSON API** (`/api/novels/`), CI (GitHub Actions), environment-variable settings, lockfile |
-| **Quality** | Automated tests **265, 100% coverage**, Bug Reports > 10 |
+| **Quality** | Automated tests **275, 99.7% branch coverage** (1,320 statements / 204 branches), Bug Reports > 10 |
 
 ### v2 extensions (new in this round; items formerly listed as out of scope are now implemented)
 
@@ -153,8 +153,8 @@ The following are **explicitly excluded**. The report will explain why under "Fu
 
 ### Definition of done
 
-1. Of the 39 requirements, **all 27 must-haves (✅) are complete**; all v2 extensions are implemented too
-2. Every app has `TestCase` coverage: **265 tests, 100% coverage**, all passing
+1. Of the 39 requirements, **all 28 must-haves (✅) are complete**; all v2 extensions are implemented too
+2. Every app has `TestCase` coverage: **275 tests, 99.7% branch coverage**, all passing
 3. Three core UML diagrams + Sequence Diagrams completed and renderable
 4. At least **10** well-formed Bug Reports (with reproduction steps, expected / actual results)
 5. Language switching works: after switching in the navbar, the **whole interface** (including category names) switches immediately between English, Traditional Chinese, Japanese and Russian; the database and source code contain no Chinese
@@ -276,7 +276,7 @@ Legend: ✅ Must　🔵 Should　🟡 Bonus
 10. **Catalogues are compiled with a project-local tool**: Windows has no built-in `xgettext` / `msgfmt`, and the lightweight runtime does not ship GNU gettext. `src/tools/compile_po.py` is a pure-Python `.po → .mo` compiler (it also supports `msgstr[N]` plural entries: Japanese `nplurals=1`, Russian `nplurals=3`), so any machine can compile the catalogues without extra software. `.mo` files are not committed; see `ENVIRONMENT.md`.
 11. **Scheduled publishing without a scheduler (v2)**: `Chapter.scheduled_at` is evaluated **at read time** (`visible()` filters out `scheduled_at > now`); no Celery / cron, keeping the stack synchronous. Whether a chapter is due is computed on every query.
 12. **Environment-variable settings (v2)**: `SECRET_KEY / DEBUG / ALLOWED_HOSTS` come from environment variables; with `DEBUG=False` and no `DJANGO_SECRET_KEY` the app raises `ImproperlyConfigured` on startup, preventing accidental use of the dev key in production. Development uses `.env` (template in `.env.example`). Test tooling (coverage / pytest / pytest-django) lives in `requirements-dev.txt`, runtime dependencies are pinned in `requirements.lock`.
-13. **Test strategy (v2)**: Django `TestCase` is the primary runner (`manage.py test`); the VS Code Testing panel uses `pytest + pytest-django` (the officially recommended Django path). Both run the same 265 tests. Coverage is measured with `coverage --branch` and maintained at 100% of statements / branches.
+13. **Test strategy (v2)**: Django `TestCase` is the primary runner (`manage.py test`); the VS Code Testing panel uses `pytest + pytest-django` (the officially recommended Django path). Both run the same 275 tests. Coverage is measured with `coverage --branch` and sits at 99.7% of branches (the only uncovered lines are the optional `deep-translator` backend and its `TRANSLATION_BACKENDS` allow-list guard).
 14. **UI design system (v2)**: the frontend stays Bootstrap 5 (CDN) plus one `src/static/css/site.css`, using CSS variables as tokens (spacing / font size / colour roles / radius / focus). Dark mode uses `<html data-theme>` + `localStorage`, applied by an inline `<head>` script before paint to avoid a theme flash; reading preferences (font size / line height / font) are also stored in the browser. Hard accessibility requirements: body text contrast ≥ 4.5:1 (dark `muted` is `#b6bcc4`), touch targets ≥ 44px, visible `:focus-visible`. **No new frontend framework, build step or icon font** (icons are currently emoji). All changes are limited to templates and `site.css`; views/models/forms/tests are untouched and the original `{% trans %}` strings are preserved.
 
 ## Report mapping (Final_Report_Marking_Scheme.docx)
