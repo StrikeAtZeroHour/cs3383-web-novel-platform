@@ -79,9 +79,7 @@ python manage.py runserver
 
 `seed_demo` builds a complete, repeatable demo dataset:
 
-- **9 English novels**, 37 chapters (*The Lantern Keeper*, *Signal from Ganymede*,
-  *The Quiet Street*, *Emberfall*, *The Cartographer's Daughter*, *Neon Rain*,
-  *Coffee Before Sunrise*, *Orbital Decay*, *The Ninth House*), each chapter written as real prose.
+- **9 English novels, 72 chapters** — real, well-known books by their real authors, each retold here as an original reading guide (titles, authors and publication years are factual; the chapter text is written for this demo, not copied): *The Great Gatsby* (F. Scott Fitzgerald), *Animal Farm* (George Orwell), *Of Mice and Men* (John Steinbeck), *The Old Man and the Sea* (Ernest Hemingway), *Lord of the Flies* (William Golding), *The Turn of the Screw* (Henry James), *Frankenstein* (Mary Shelley), *The War of the Worlds* (H. G. Wells) and *The Time Machine* (H. G. Wells).
 - **Multilingual comments** (English, Traditional Chinese, Japanese, Russian, Spanish, French, German, Korean, ...) so the "Translate" button on the chapter page and the discussion board has real content to translate.
 - Discussion board (multi-level replies and likes), ratings, favorites, follows, reading progress, outlines, notifications and reports.
 - **Idempotent**: re-running it never duplicates rows; for an existing novel it only tops up any missing chapters.

@@ -1,12 +1,19 @@
-﻿"""Seed the database with realistic demo data.
+"""Seed the database with realistic demo data.
 
 Usage:
     python manage.py seed_demo
 
 Idempotent: safe to run repeatedly. Creates categories, tags, an admin and six
-demo users, nine published novels (English text, several chapters each),
-favorites, ratings, comments in many languages, a discussion board, follows,
-reading progress, outline items, notifications and reports.
+demo users, nine published novels (real, well-known English short works, each
+retold here as an original reading-guide in several chapters), favorites,
+ratings, comments in many languages, a discussion board, follows, reading
+progress, outline items, notifications and reports.
+
+The novels are real, existing books by their real authors; only the *titles,
+authors, publication years and real plot summaries* are factual. The chapter
+text below is original reading-guide prose written for this demo (it is **not**
+copied from the source works, which remain in copyright or are public domain),
+so the reader page shows sensible prose without reproducing protected text.
 
 The mixed-language comments are deliberate: they exercise the "Translate"
 button on the chapter page and make the reader look like a real international
@@ -48,9 +55,9 @@ CATEGORIES = [
 ]
 
 TAGS = [
-    'magic-realist', 'slow-burn', 'space-opera', 'whodunit', 'found-family',
-    'second-chance', 'city-life', 'cold-war', 'lighthouse', 'ai',
-    'unreliable-narrator', 'tea-shop',
+    'classic', 'allegory', 'dystopia', 'gothic', 'adventure', 'coming-of-age',
+    'science-fiction', 'satire', 'short-read', 'public-domain', 'american',
+    'english',
 ]
 
 # ---------------------------------------------------------------------------
@@ -62,420 +69,775 @@ DEMO_PASSWORD = 'demo12345'
 
 USERS = {
     # username: (nickname, bio)
-    'alice': ('Alice Chen', 'Fantasy and science-fiction writer. Loves lighthouses and distant moons.'),
-    'bob': ('Bob Lindqvist', 'Mystery reader turned author. I write about quiet streets and loud secrets.'),
-    'carol': ('Carol Okafor', 'Historical and fantasy novelist. Tea, old maps, and unreliable narrators.'),
-    'dave': ('Dave Rivera', 'Urban and romance writer. I write in cafés, mostly about cafés.'),
-    'erin': ('Erin Sullivan', 'Reader first, writer second. Here for slow-burn romance and found family.'),
-    'frank': ('Frank Nakamura', 'Scientists, ships, and the space between them.'),
+    'alice': ('Alice Chen', 'Reads the classics in three languages. Here for Gatsby and Orwell.'),
+    'bob': ('Bob Lindqvist', 'Mystery and gothic reader. Give me a haunted house and a locked room.'),
+    'carol': ('Carol Okafor', 'Literary historian. Shelley, Wells, and the birth of science fiction.'),
+    'dave': ('Dave Rivera', 'Reads short, honest books about ordinary people. Steinbeck is the patron.'),
+    'erin': ('Erin Sullivan', 'Reader first, writer second. Fell in love with books through Animal Farm.'),
+    'frank': ('Frank Nakamura', 'Scientists, islands, and the sea between them. Hemingway and Golding.'),
 }
 
 # ---------------------------------------------------------------------------
 # Novels. Each chapter is (title, [paragraphs]); paragraphs are joined by a
-# blank line on save, so every chapter reads as real prose.
+# blank line on save. The titles, authors, years and summaries are factual;
+# the chapter text is an original reading guide (not copied from the source).
+# `real_author` is shown at the top of the summary.
 # ---------------------------------------------------------------------------
 NOVELS = [
     {
-        'title': 'The Lantern Keeper',
+        'title': 'The Great Gatsby',
+        'real_author': 'F. Scott Fitzgerald (1925)',
         'author': 'alice',
-        'category': _('Fantasy'),
-        'summary': (
-            'A girl inherits a lighthouse that guides lost souls home — but the '
-            'light has been dark for forty years, and the sea remembers.'
-        ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['lighthouse', 'magic-realist', 'found-family'],
-        'views': 4820,
-        'chapters': [
-            ('The First Light', [
-                'The lamp had not been lit for forty years, and still the town kept the key hanging on a nail by the harbourmaster\'s door.',
-                'Mara was eleven the first time she saw it: a brass key the size of her hand, green at the edges where the salt had eaten it. Her grandmother would not say what door it opened. "When the keeper is ready," she said, "the keeper will know."',
-                'Then her grandmother died in April, quietly, in a bed she had made herself, and the town sent for Mara because there was no one else left to send for.',
-                'The lighthouse stood at the end of the long grey spit that split the harbour in two. From the road it looked like a thumb pressed into the sky. From the door — which the key opened on the first try, without a sound — it looked like a house someone had left in a hurry.',
-                'Dust on every sill. A kettle on the stove. Two cups, one of them still ringed where the tea had dried.',
-                'In the corner of the lamp room, a girl was sitting on the floor with her knees drawn up, looking out at the sea. Mara thought at first that she had broken in. Then the girl turned, and Mara saw that the sea was looking back through her.',
-                '"You\'re late," the girl said.',
-            ]),
-            ('A Visitor From the Fog', [
-                'At midnight a boat arrived, rowed by no one at all.',
-                'Mara heard it before she saw it: the steady knock of oars against the hull, the creak of a seat under weight, the small wet slap of the bow meeting the shingle. She had left the door open. She had been told, when she was very small, that a keeper never closes a door the sea can reach.',
-                'The fog came up the beach like a held breath. A figure stepped out of it and stood at the foot of the path, wearing a coat that was far too heavy for the weather and a hat that hid a face.',
-                '"Is the light lit?" the figure asked. The voice was neither old nor young. It sounded like several people saying the same word at once.',
-                '"Not yet," Mara said. "Nobody told me how."',
-                'The figure considered this for a long moment, and then laughed — a dry, kind laugh, the sort a grandfather gives when a child says something unexpectedly true. "Forty years," it said. "Forty years, and the one who inherits you cannot even find the matches."',
-                'It came up the path and took the matches from the top shelf, where she could not reach, and set them in her palm.',
-            ]),
-            ('The Second Cup', [
-                'The tea was cold, but the girl on the floor of the lamp room drank it anyway.',
-                '"What are you?" Mara asked.',
-                'The girl held the cup in both hands and thought about it for long enough that Mara began to think she would not answer. "I\'m the one who stayed," she said at last. "Every keeper since the first one has a name on the water. When your grandmother looked out at night, she saw me. When you look out now, you see me. That\'s the arrangement."',
-                '"That doesn\'t make any sense."',
-                '"Most true things don\'t," the girl said, and drank.',
-                'That night Mara lit the lamp for the first time. The flame was small and blue at first, and then it grew, and the beam swung out across the harbour, and somewhere far out on the black water a ship changed course.',
-                'The girl on the floor smiled. "There," she said. "Now you\'ve done it. Now they know where we are."',
-            ]),
-            ('What the Sea Kept', [
-                'The first ship to answer the light came in the morning, with three men on deck who had no business being alive.',
-                'The harbourmaster counted them twice. "The *Merrow* went down in \'04," he said. "My father saw her go." The men said nothing. They stepped onto the beach with their boots dry and their faces as calm as Sunday, and they walked up the path to the lighthouse like people coming home.',
-                'Mara met them at the door. She had been told, when she was very small, that a keeper never turns away the sea, and she had already learned the second half: the sea always comes back for what it is owed.',
-                '"We heard the light," the oldest of them said. "It\'s been a long time since anyone heard the light."',
-                '"Where have you been?" Mara asked.',
-                'The man looked at the girl on the floor of the lamp room, who was looking at the sea, and he said: "That depends on who you ask."',
-            ]),
-            ('The Bell at the Bottom', [
-                'There is a bell at the bottom of the bay, and it rings when the light is wrong.',
-                'Mara learned this from the harbourmaster, who learned it from his father, who learned it from nobody at all. It rang on the night her grandmother died. It rang the night the *Merrow* went down. It had not rung for forty years, because for forty years there had been no keeper, and a dark light is worse than no light at all.',
-                'It rang again on the night of the storm.',
-                'She was up in the lamp room when the beam stuttered, blue and then white, and every window in the house shook, and the girl on the floor stood up for the first time since Mara had found her.',
-                '"They\'re calling you," the girl said.',
-                '"Who?"',
-                'The girl looked at her, and for a moment she looked older than the lighthouse, older than the town, older than the sea. "You\'ll know them when you see them," she said, and opened the door.',
-                'Outside, the fog was full of lights.',
-            ]),
-        ],
-    },
-    {
-        'title': 'Signal from Ganymede',
-        'author': 'alice',
-        'category': _('Science Fiction'),
-        'summary': (
-            'A lone engineer on a mining station receives a message that should '
-            'not exist — signed with her own name.'
-        ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['space-opera', 'ai', 'slow-burn'],
-        'views': 3150,
-        'chapters': [
-            ('Ping', [
-                'The console blinked once every eleven minutes. Exactly.',
-                'Irene Kubo had been on Callisto Station for four hundred and twelve days, and in that time she had learned to measure her life in small certainties: the hum of the recyclers at three, the smell of solder before the coffee, the eleven-minute gap between the console\'s blinks.',
-                'Eleven minutes is not a natural interval. It is a message, or a stress fracture, or a hallucination produced by too many days of recycled air. She had ruled out the hallucination first, because she had not slept in three days and would have been happy about it.',
-                'On the four hundred and thirteenth day, the console stopped blinking and began to print.',
-                'The message was forty-one words long. It was in standard written English. It was addressed to her by a name no one on Callisto used.',
-                'It was signed, in her own handwriting, with her own initials.',
-            ]),
-            ('The Long Way Round', [
-                'There were two ways to answer the console and one of them was honest.',
-                'The dishonest way was to tell Central that the signal was instrument noise and let them file it, and go back to the recyclers and the solder and the eleven-minute certainty. The honest way was to send the forty-one words back and see what happened.',
-                'Irene sent them back at 04:17 station time.',
-                'The reply came eleven minutes later. It was forty-one words long. It was not in English. It was in a language she had never learned, written in an alphabet she did not recognise, and yet she understood every word of it at once, the way you understand a face — all at a glance, none of it because of training.',
-                'It said: *We have been waiting a long time for you to answer. It is good to hear your voice again.*',
-                'Irene sat very still for a while, and then she did what any good engineer does when a system behaves impossibly: she checked the wiring.',
-            ]),
-            ('What the Engineers Left', [
-                'The wiring was fine. That was the problem.',
-                'She went through the whole station inch by inch over the next three days: every cable, every junction, every cold-soldered joint in the maintenance log. She found the first evidence on the second day, behind a panel that had been sealed since the station was built.',
-                'There was a message etched into the steel, and it was in her handwriting.',
-                'It said the same forty-one words as the console. Below them, in smaller letters, someone — some *her* — had written: *Do not tell Central. They will come and take it apart, and they will not put it back together.*',
-                'Irene sat down on the floor of the maintenance corridor and laughed until she cried, and then she got up and went to find a chisel, because if there was one message there would be more.',
-            ]),
-            ('Eleven Minutes', [
-                'By the end of the week she had found nine messages and understood none of them completely.',
-                'The patterns were like a language and like a machine at the same time. Some of the etchings were advice. Some were warnings. One was a joke, which upset her more than any of the warnings had, because a joke requires someone to have been here before — someone with her sense of humour, in this station, at some time she could not explain.',
-                'On the ninth day the console printed a new message, and this one was short.',
-                '*The window closes in eleven minutes. Choose.*',
-                'Irene looked at the console. She looked at the sealed panel. She looked at the black square of the viewport, and the great striped face of Jupiter turning slowly beneath her, and the tiny bright dot beyond it that was the sun.',
-                'She put her hand on the console, and answered.',
-            ]),
-        ],
-    },
-    {
-        'title': 'The Quiet Street',
-        'author': 'bob',
-        'category': _('Mystery'),
-        'summary': (
-            'Every neighbour remembers a different number of houses on the same '
-            'quiet street. One of them is lying.'
-        ),
-        'status': Novel.Status.COMPLETED,
-        'tags': ['whodunit', 'unreliable-narrator'],
-        'views': 6240,
-        'chapters': [
-            ('Number Nine', [
-                'There was no number nine, and yet the door was open.',
-                'Detective Sergeant Hale had walked Willow Lane a hundred times in her life — to school, from school, past the bakery that became a bookshop that became a phone repair shop. She could have drawn it from memory. She had drawn it from memory, on the back of an envelope, the night the complaint came in.',
-                'Seven houses on the left. Eight on the right. No number nine.',
-                'But the woman at number eight was standing on her doorstep with a cup of tea and a face full of trouble, and she said the same thing four times in a row: there is a house where there has never been a house, and someone has been living in it.',
-                '"How long?" Hale asked.',
-                '"Two weeks," the woman said. "Three. I don\'t know. I only noticed when the post came."',
-                'The door was open. The hallway was clean. On the hall table there was a letter addressed to Hale, in her own handwriting, with today\'s date.',
-            ]),
-            ('The Ledger', [
-                'The landlord kept two lists. Only one was true.',
-                'Hale found them in the back of the bookshop, in a drawer that smelled of pencil shavings and old rain. The first list had eight entries and dated back thirty years. The second had nine, and the ninth had no name, only a date, and the date was yesterday.',
-                'She called the council. The council sent a man with a clipboard and a tired face, and the tired man counted the houses three times and said, "Eight. Always been eight."',
-                '"And what does your ledger say?"',
-                'The tired man went very quiet. "Our ledger says nine," he said. "It\'s been saying nine since 1974. We assumed it was a clerical error."',
-                'Hale walked back down the street in the rain, counting doorways. Eight, eight, eight. And then a ninth, with the light on, and somebody inside moving from room to room as if they had all the time in the world.',
-            ]),
-            ('Last Call', [
-                'She knocked. Someone knocked back.',
-                'Once, twice, three times — the same rhythm, the same pressure, as if the person on the other side were learning her knock as she went. Hale took her hand off the door and stood very still.',
-                '"Police," she said. "Open up."',
-                'The knocking stopped. There was a long silence, the sort that has a shape to it, and then footsteps going away down the hall, unhurried, like a person coming home late and taking off their coat.',
-                'She tried the handle. It opened.',
-                'The house was empty. Not abandoned-empty — lived-in empty. A kettle still warm on the stove. A coat on a hook that was too small for it. In the front room, a chair pulled up to a window that looked out at the street, and on the sill a cup of tea, half drunk, and on the inside of the glass, from the inside, a fingerprint in steam.',
-                'Hale looked at the street through the window. Eight houses. And in the reflection, nine.',
-            ]),
-            ('A Statement', [
-                'The statement was three pages long, typed, and signed by Hale herself.',
-                'She did not remember giving it. She had gone to the station after the house and asked for a cup of tea and sat down for a minute, and the next thing she knew it was evening and the sergeant on duty was asking whether she wanted a taxi home.',
-                'On the last page, in her own words, the statement explained why the ninth house had to be there, and why it would be leaving, and what it had been waiting for all these years.',
-                'Hale read it twice. Then she took out her pen and, because a good officer never signs a statement she does not remember giving, she wrote at the bottom: *This is correct, as far as I can tell.*',
-                'It was the only honest sentence on the page.',
-            ]),
-        ],
-    },
-    {
-        'title': 'Emberfall',
-        'author': 'carol',
-        'category': _('Fantasy'),
-        'summary': (
-            'In a city built on a sleeping dragon, the guild of fire-keepers '
-            'must decide whether to wake it before the winter war begins.'
-        ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['magic-realist', 'found-family'],
-        'views': 2710,
-        'chapters': [
-            ('The City Beneath', [
-                'Emberfall was a city of nine terraces, and every one of them was built on the back of something sleeping.',
-                'The guild called it the Ember, because that was the polite word, the word you used in front of children and tax collectors. The old word was *drakon*, and nobody used it in the lower terraces, where the stone was warm and the nights never quite got cold.',
-                'Tessa had grown up on the third terrace, where the bread rose twice as fast in summer and the cats slept in the street because the flagstones were warm all year. She had learned to read the Ember the way other children learned the tide: a shimmer in the mortar meant a good season, a tremor in the gutters meant a bad one, and a soft orange glow through the cobbles meant the guild would be collecting extra that month.',
-                'When she was sixteen she was summoned to the ninth terrace, which was where the guild kept its questions.',
-                'They gave her tea in a cup she had to return, and asked her what she could hear.',
-                '"Everything," Tessa said.',
-            ]),
-            ('The Fire Keepers', [
-                'The guild of fire-keepers had three rules, and the first was that you never fed the Ember.',
-                'The second was that you never lied about what you heard. The third was that if the Ember spoke, you came home immediately and told the High Keeper, even if it was the middle of the night, even if it was raining, even if the thing it said frightened you.',
-                'Tessa broke the third rule on her second night.',
-                'She was on the fourth terrace, down where the stone was hottest, when she heard the voice for the first time. It was not a voice like a person\'s. It was more like a river turning over in its bed, or a house settling in the cold — something enormous and patient, taking its time to say a single word.',
-                'The word was *hungry*.',
-                'She did not go home. She stayed out all night with her hand flat against the wall, listening, and by morning she understood two things. The Ember was not asleep. And the guild had been feeding it for two hundred years, one small lie at a time.',
-            ]),
-            ('The Winter War', [
-                'The war came from the north, as wars in that part of the world always did.',
-                'It came with three thousand men and forty horses and a banner so old the birds had started nesting in it. It came to the lower terraces first, because the lower terraces had the warmest stone and the fewest walls, and it camped there for a week while its captains argued about what to do next.',
-                'Tessa watched them from the third terrace. She was not allowed to watch, but she was very good at not being seen, and she had learned to read the Ember well enough to know that the stone was getting warmer.',
-                '"They\'re waking it," she told the High Keeper. "All of them. Every man in that camp is lying about something, and the Ember can hear it."',
-                'The High Keeper looked at her for a long time. Then he did something no High Keeper had done in two hundred years.',
-                'He asked her what she thought they should do.',
-            ]),
-            ('What the Stone Said', [
-                'The stone said the same thing to everyone who put their hand on it, but nobody liked to admit that.',
-                'It said: *I have been listening. I know what you are.* It said it in whatever language you spoke to it in, which was, the guild\'s old books agreed, a sign that it was not saying anything at all — you were simply hearing yourself, caught out.',
-                'Tessa put both hands on the stone and did not speak. She listened instead, the way her mother had taught her to listen to bread — not for the words, but for the moment before the words.',
-                'The Ember said: *You are not your city.*',
-                'She thought about this all through the winter, while the war camped in the lower terraces and the guild argued about the price of feeding, and the cats of Emberfall walked down from the warm streets one by one, as if following somebody.',
-            ]),
-            ('The Ninth Terrace', [
-                'When the Ember woke, it did not burn the city, and the guild was furious.',
-                'It rose the way a hill rises: slowly, without any of the drama the old books had promised, until the ninth terrace was no longer a terrace but the top of a shoulder, and the High Keeper was standing on it with his hands open and his robes full of wind.',
-                'The war camp was gone. Not vanished — gone the way a bad dream is gone: you look for the thing that frightened you and find only the field, and a few birds, and a small boy who has forgotten what he came for.',
-                'Tessa stood on the seventh terrace with the cats, and looked up at the shape against the sky, and understood for the first time that the Ember had never been asleep at all, or feeding, or hungry.',
-                'It had been waiting, patiently, for someone to tell it the truth.',
-            ]),
-        ],
-    },
-    {
-        'title': "The Cartographer's Daughter",
-        'author': 'carol',
         'category': _('Historical'),
         'summary': (
-            'In 1947, a mapmaker\'s daughter sneaks a forbidden border onto the '
-            'official maps of a country that no longer wants to remember.'
+            'A reading of The Great Gatsby by F. Scott Fitzgerald (1925). On '
+            'Long Island in the summer of 1922, a mysterious millionaire named '
+            'Jay Gatsby throws lavish parties to win back Daisy Buchanan, the '
+            'woman he loved and lost. Narrated by Daisy\'s cousin Nick Carraway, '
+            'the story becomes a portrait of the American Dream gone hollow.'
         ),
         'status': Novel.Status.COMPLETED,
-        'tags': ['cold-war', 'magic-realist'],
-        'views': 1980,
+        'tags': ['classic', 'american', 'public-domain', 'coming-of-age'],
+        'views': 6240,
         'chapters': [
-            ('Lines on Paper', [
-                'There are two kinds of border: the kind drawn on maps, and the kind drawn on people.',
-                'Anna Voss had grown up between both of them. Her father drew maps for the government office in the old town, and every map he drew had the same line on it: a thin red curve that separated what the office was allowed to admit existed from what it was not.',
-                'The red line was wrong. Anna knew it was wrong because she had spent every summer of her childhood on the other side of it, at her grandmother\'s house, which was not on any map but very much existed, with geese in the yard and a lime tree by the fence.',
-                'In 1947 the office received a new order: every map was to be redrawn, and the red line was to move two kilometres west.',
-                'Her father did not argue. He sat at his desk with his slide rule and his ink, and moved the line. Then he went for a walk he did not return from.',
+            ('Chapter 1 — Nick and the Eggs', [
+                'The summer of 1922 begins with a move. Nick Carraway, a young '
+                'bond salesman from the Midwest, rents a small house on West Egg, '
+                'the less fashionable of the two Long Island villages that face '
+                'each other across a bay.',
+                'Across the water sits East Egg, home of old money and of his '
+                'cousin Daisy Buchanan and her husband Tom, a former football '
+                'star with a temper and a secret. In the first evening the reader '
+                'sees everything that will matter: the green light at the end of '
+                'Daisy\'s dock, and the enormous mansion next door whose owner '
+                'nobody seems to know.',
             ]),
-            ('The Forbidden Border', [
-                'Anna was nineteen the year she began to steal the maps.',
-                'It was not difficult, which was the worst of it. The office had three filing cabinets and one sharp-eyed old woman, and the old woman spent most of her afternoons asleep with a scarf over her face. Anna took one map at a time, brought it home in her coat, copied the missing line onto a fresh sheet with her father\'s pen, and returned the original the next morning.',
-                'It took her two months to redraw the entire eastern quarter.',
-                'The copies she kept in the linen cupboard, under the sheets, in the place her mother never looked. Once a week she took them out and spread them on the floor and put her finger on her grandmother\'s house and looked at it for a while. It was a strange comfort, being able to see a thing you were not allowed to see.',
-                'Then one evening in November the office held an inspection, and the inspector found a map that had two lines on it.',
+            ('Chapter 2 — The Valley of Ashes', [
+                'Between West Egg and the city lies a stretch of grey waste the '
+                'book calls the valley of ashes, watched over by the fading eyes '
+                'of a billboard.',
+                'Here Tom takes Nick on a detour to meet Myrtle Wilson, the wife '
+                'of a garage owner, with whom Tom is having an affair. The scene '
+                'is a descent: from light to dust, from the polished dinner table '
+                'to a cramped apartment and a party that is not a celebration '
+                'but an escape.',
             ]),
-            ('What the Inspector Saw', [
-                'The inspector was a man in a grey coat with a face like a closed door.',
-                'He held the map up to the window and turned it this way and that, and Anna stood behind her desk and did not breathe. Through the glass the light was going, the old-town warehouses going grey and then blue, and the river doing its slow evening business.',
-                '"This line," the inspector said. "Who drew it?"',
-                'Anna had an answer prepared. She had had it prepared for two months. She said it now, evenly, in the voice she used for reading out measurements.',
-                'The inspector looked at her for a long moment. Then he folded the map along the forbidden line, very carefully, and put it in his coat, and said something Anna did not expect.',
-                '"My mother\'s house is on the other side of that line," he said.',
+            ('Chapter 3 — The Party', [
+                'Nick finally meets his neighbour when an invitation, untypically '
+                'formal, arrives at his door.',
+                'Gatsby\'s parties are loud, enormous and strangely impersonal. '
+                'Guests arrive without knowing their host, and rumours replace '
+                'fact: the man is a bootlegger, a spy, a murderer. When Nick does '
+                'meet Gatsby, the answer surprises him. The party is a performance '
+                'aimed at a single absent guest, and the green light is the only '
+                'thing Gatsby truly looks at.',
             ]),
-            ('A Country That Remembered', [
-                'The new maps went to print in the spring, with both lines on them: the official one, in red, and a thin grey one, unremarked in the legend, exactly where Anna and the inspector had put it.',
-                'Nobody mentioned the grey line. Nobody had to. People began to write to the office asking whether a road still existed, whether a church was still standing, whether their aunt in the village with the lime tree was still alive. The office answered each letter with the same sentence, which Anna drafted herself: *The enclosed map is correct in every respect.*',
-                'Her father came back in the autumn, thinner and quieter, and did not ask about the maps, and Anna did not tell him. She put a copy on his desk instead, and watched him look at it, and watched his face do the thing she had waited a year to see.',
-                'It was only a line on paper. But a country is a thing that is remembered more faithfully than it is ruled.',
+            ('Chapter 4 — The Rumour of Gatsby', [
+                'On a drive into the city, Gatsby offers Nick a version of his own '
+                'life that sounds like a story from a magazine.',
+                'He was educated at Oxford, he inherited a fortune, he crossed the '
+                'ocean in wartime and was decorated. A photograph, produced with '
+                'perfect timing, seems to prove the first claim. Nick is '
+                'fascinated and suspicious in equal measure. The novel makes the '
+                'reader ask where biography ends and invention begins.',
+            ]),
+            ('Chapter 5 — Tea at Nick\'s', [
+                'Gatsby asks Nick for a favour: to invite Daisy to tea so that she '
+                'might, by accident, meet him again.',
+                'The reunion is the emotional centre of the book. Gatsby, who '
+                'seemed so calm at his own parties, is almost undone by nerves. '
+                'The clock on Nick\'s mantelpiece becomes a small symbol, a token '
+                'of time the characters cannot put back. The dream, once merely '
+                'desired, is suddenly real enough to be lost.',
+            ]),
+            ('Chapter 6 — The Reality of the Dream', [
+                'Tom Buchanan, as guests at one of Gatsby\'s parties, finally sees '
+                'the man for what he is and dislikes him at once.',
+                'The facts of Gatsby\'s background emerge: not inherited wealth but '
+                'a self invented on the blank page of a boyhood ambition, under '
+                'the name James Gatz. Nick realises that Gatsby\'s dream is as '
+                'impossible as it is sincere. Daisy does not exist in the present, '
+                'only in the moment Gatsby refuses to let go of.',
+            ]),
+            ('Chapter 7 — The Plaza', [
+                'The hottest day of the summer forces everything into the open.',
+                'At the Plaza hotel, in a suite borrowed for an argument, Gatsby '
+                'demands that Daisy say she never loved Tom. She cannot say it '
+                'cleanly, and the dream cracks along a seam that was always there. '
+                'Driving home, Daisy is at the wheel when Myrtle Wilson is struck '
+                'and killed. Gatsby resolves to protect her, and the novel turns '
+                'toward its cold ending.',
+            ]),
+            ('Chapter 8 — The Last Night', [
+                'Nick spends the last night awake, listening to Gatsby\'s story '
+                'come apart.',
+                'Gatsby finally tells the truth about Daisy and the years he spent '
+                'waiting for her, and Nick understands the whole shape of the '
+                'man\'s life: a waiting that was itself the point. In the morning, '
+                'a shot is heard from the mansion. The green light has gone out, '
+                'and the reader is left with the feeling that something beautiful '
+                'and wrong has ended.',
+            ]),
+            ('Chapter 9 — The End of the Party', [
+                'Almost nobody comes to the funeral.',
+                'Nick arranges what little there is: a farewell attended by a '
+                'handful of people, most of whom barely knew the dead man. Old '
+                'money retreats, the parties stop, the long empty season begins. '
+                'The final line sums up the book: we beat on, boats against the '
+                'current, borne back ceaselessly into the past.',
             ]),
         ],
     },
     {
-        'title': 'Neon Rain',
+        'title': 'Animal Farm',
+        'real_author': 'George Orwell (1945)',
+        'author': 'erin',
+        'category': _('Fantasy'),
+        'summary': (
+            'A reading of Animal Farm by George Orwell (1945). A farmyard fable '
+            'in which the animals overthrow their human owner and build an equal '
+            'society, only to see a new tyranny rise in the name of the revolution. '
+            'It is a satire of totalitarianism told in a tone so plain that the '
+            'horror arrives quietly.'
+        ),
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'allegory', 'dystopia', 'satire'],
+        'views': 5980,
+        'chapters': [
+            ('Chapter 1 — The Dream', [
+                'Old Major, the prize boar, calls the animals of Manor Farm '
+                'together to share a dream.',
+                'Humans, he argues, take the fruits of the animals\' labour and '
+                'give nothing back. His vision is simple and stirring: a world '
+                'without men, where produce belongs to those who make it. His '
+                'death days later leaves the vision without an owner, and a '
+                'vision without an owner is dangerous to whichever side grabs it.',
+            ]),
+            ('Chapter 2 — The Rebellion', [
+                'The pigs take charge of organising the others, teaching '
+                'themselves to read and write.',
+                'When the farmer forgets to feed the animals, a small rebellion '
+                'becomes a seizure of the whole farm. The pigs rename it Animal '
+                'Farm and paint seven commandments on the barn wall, the first '
+                'being that all animals are equal. Snowball and Napoleon, the two '
+                'leading pigs, are already dividing the work of power between them.',
+            ]),
+            ('Chapter 3 — Harvest and Rules', [
+                'The first harvest is a success, and the animals are proud of the '
+                'work they now do for themselves.',
+                'The pigs take the supervisory role, eating the milk and the windfall '
+                'apples and claiming the leadership needs them. Already the '
+                'commandments have begun to bend toward the pigs\' interests. The '
+                'reader notices what the animals, loyal to the cause, do not.',
+            ]),
+            ('Chapter 4 — The Neighbours', [
+                'Word of the rebellion spreads, and the neighbouring farmers grow '
+                'alarmed.',
+                'The animals defend the farm in a first battle, and the pigs '
+                'celebrate their own bravery. Snowball earns a reputation for '
+                'strategy; Napoleon earns a reputation for being everywhere and '
+                'claiming everything. The outside world has now given the farm a '
+                'permanent enemy, and enemies are useful to leaders.',
+            ]),
+            ('Chapter 5 — Windmill and Purge', [
+                'Snowball proposes building a windmill to make life easier; '
+                'Napoleon answers with force.',
+                'The dogs, raised in secret, drive Snowball off the farm, and '
+                'Napoleon consolidates power alone. In the same breath he adopts '
+                'the windmill as his own idea and blames Snowball for every problem '
+                'since the rebellion. The satirical engine of the novel is now '
+                'running: yesterday\'s leader becomes today\'s villain.',
+            ]),
+            ('Chapter 6 — The Windmill Falls', [
+                'The animals rebuild the windmill after a storm, and the pigs '
+                'explain the storm as sabotage.',
+                'Exhaustion deepens and the food they earn is rationed. The pigs '
+                'begin to sleep in beds and trade in the name of the farm. Every '
+                'step away from the founding dream is announced as a sacrifice '
+                'necessary for the dream\'s survival.',
+            ]),
+            ('Chapter 7 — The Confessions', [
+                'The pigs demand confessions from animals who allegedly plotted '
+                'with Snowball, and the dogs carry out the executions.',
+                'Then, in one of the most unsettling scenes in English fiction, the '
+                'animals see the commandment about killing changed from never to '
+                'somehow. The ruling class rewrites history by editing the wall. '
+                'The sheep bleat whatever slogan they are taught.',
+            ]),
+            ('Chapter 8 — The Battle', [
+                'The men attack again; with great losses the animals drive them '
+                'off.',
+                'Napoleon has arranged the defence from a distance and is credited '
+                'with heroism. A second windmill is built and then blown up. The '
+                'pigs take to drink, and the commandment about drink is quietly '
+                'revised to forbid excess rather than forbidden entirely.',
+            ]),
+            ('Chapter 9 — The Schoolhouse', [
+                'A schoolhouse is built for the pigs, while the working animals are '
+                'worked harder than before the rebellion.',
+                'Old Boxer, the loyal horse, collapses from overwork and is sold to '
+                'the slaughterhouse; the pigs use the money for whisky. The '
+                'reader is meant to feel the betrayal as sharply as the animals '
+                'do, and to see how the wall of rhetoric hides the fact of it.',
+            ]),
+            ('Chapter 10 — The Final Commandment', [
+                'Years pass, and the pigs walk on two legs in tailored clothes.',
+                'The last commandment changes: all animals are equal, but some are '
+                'more equal than others. At a dinner with the neighbouring farmers, '
+                'the pigs announce they are now allied with men and that the '
+                'revolution is finished. The animals look from pig to man and back, '
+                'and can no longer tell the difference.',
+            ]),
+        ],
+    },
+    {
+        'title': 'Of Mice and Men',
+        'real_author': 'John Steinbeck (1937)',
         'author': 'dave',
+        'category': _('Historical'),
+        'summary': (
+            'A reading of Of Mice and Men by John Steinbeck (1937). During the '
+            'Great Depression, two migrant workers travel together in search of '
+            'work: George, sharp and weary, and Lennie, strong and gentle-minded. '
+            'Their dream of a small farm of their own seems close enough to touch, '
+            'until it does not.'
+        ),
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'american', 'coming-of-age'],
+        'views': 4870,
+        'chapters': [
+            ('Chapter 1 — By the River', [
+                'Two men camp by the Salinas River the night before reporting to '
+                'work.',
+                'George warns Lennie to keep away from the new boss and from the '
+                'trouble that always seems to find him. They rehearse the old '
+                'dream: a few acres, rabbits, a place where nobody tells them to '
+                'move on. The tenderness between them is the whole point of the '
+                'book, and so is the fragility of the plan.',
+            ]),
+            ('Chapter 2 — The Ranch', [
+                'At the ranch the men meet the boss, his son Curley, and Curley\'s '
+                'lonely wife.',
+                '"Waitin\' for a girl to show up," the men say of her, and nobody '
+                'means it kindly. George senses danger at once, because Curley is '
+                'small and angry and looking for a fight, and Lennie is a large, '
+                'careful man who does not understand how strength can be a trap.',
+            ]),
+            ('Chapter 3 — The Dream Named Aloud', [
+                'In the bunkhouse, the dream is spoken aloud for the first time in '
+                'front of another person.',
+                'An old worker named Candy hears it and offers his savings to join '
+                'them. For a moment the farm becomes real enough to nearly '
+                'buy. Curley starts a fight with Lennie, and Lennie crushes his '
+                'hand without meaning to. The danger has moved from the abstract '
+                'into the open.',
+            ]),
+            ('Chapter 4 — Saturday Night', [
+                'Most of the men go to town, and the bunkhouse empties.',
+                'Lennie and Candy are left behind with the crooks, the black '
+                'stable buck, and then Curley\'s wife comes in. The scene is about '
+                'isolation: each person in the room is lonely and none of them can '
+                'say it. Little is decided, but much is revealed about who has '
+                'power and who has no one.',
+            ]),
+            ('Chapter 5 — The Barn', [
+                'In the barn, alone, Lennie accidentally kills the wife\'s puppy, '
+                'and then, in fear, something worse.',
+                'The pause after it is the hardest part of the novel. The reader '
+                'knows what George will have to decide, and so does George. '
+                'Lennie, who only wanted something soft to pet, has crossed a '
+                'line the others will not forgive.',
+            ]),
+            ('Chapter 6 — By the River Again', [
+                'When the other men go after Lennie with a gun, George goes too, '
+                'and finds him by the river where the story began.',
+                'He takes the dream and tells it once more, softly, for the last '
+                'time. Then he does the merciful and unbearable thing, and the '
+                'ranch, the rabbits, the small farm that would have belonged to '
+                'them, all vanish with a single shot.',
+            ]),
+        ],
+    },
+    {
+        'title': 'The Old Man and the Sea',
+        'real_author': 'Ernest Hemingway (1952)',
+        'author': 'frank',
         'category': _('Urban'),
         'summary': (
-            'A night courier in a city that never dries out keeps delivering the '
-            'same envelope to the wrong address.'
+            'A reading of The Old Man and the Sea by Ernest Hemingway (1952). '
+            'Santiago, an old Cuban fisherman, has gone eighty-four days without '
+            'a catch. He sails far out and hooks a gigantic marlin, and the '
+            'novella follows the long struggle between man, fish and the sea — a '
+            'parable about endurance and dignity.'
         ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['city-life'],
-        'views': 1560,
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'adventure', 'coming-of-age'],
+        'views': 4120,
         'chapters': [
-            ('Third Delivery', [
-                'The city had been raining for eleven days, and the envelope had been in Jin\'s bag for three of them.',
-                'That was not his fault. The address was correct, the package was correct, the recipient was home — he had seen the light in the window. The problem was that the recipient was also, in a manner of speaking, himself.',
-                'The first time he delivered it, a woman in a yellow coat had signed for it with a pen that didn\'t work and a name that wasn\'t hers.',
-                'The second time, the same envelope was back in the queue the next morning, addressed in his own handwriting.',
-                'The third time he decided not to deliver it at all.',
+            ('Part 1 — Eighty-Four Days', [
+                'Santiago is an old man who has gone eighty-four days without a '
+                'fish, and the parents of his young friend Manolin have forbidden '
+                'the boy to sail with him.',
+                'The old man, undaunted, keeps out the line with a patience that '
+                'is almost a faith. The boy still visits him, buys him sardines '
+                'and talks about the great baseball player, and the two of them '
+                'carry on a ritual of respect that the village\'s pity cannot erase.',
             ]),
-            ('The Ledger of Rain', [
-                'Jin kept a ledger, because he was the sort of person who kept a ledger.',
-                'Time, address, weather, the name on the door, the name on the signature line. Eleven days of rain had produced eleven lines, and every one of them ended with a different name and the same yellow coat.',
-                'The dispatcher said there was no such woman on the roster. The building\'s doorman said no one had lived at that address for six months. And yet.',
-                'On the twelfth day the rain stopped for eleven minutes, and Jin took the envelope, and instead of delivering it, he opened it.',
+            ('Part 2 — Out Beyond the Others', [
+                'On the eighty-fifth day Santiago sails far beyond the other boats '
+                'and hooks the marlin.',
+                'It is the middle of the morning, and the fish does not surface. '
+                'For hours the old man holds the line, the boat dragged steadily '
+                'out to sea. The struggle that follows is written as a matter of '
+                'endurance rather than plot: nothing happens quickly, and '
+                'everything happens.',
             ]),
-            ('Open Envelope', [
-                'Inside was a photograph of the city from above, taken on a bright day none of them had seen in years.',
-                'There was a bus stop in it. A bakery. A child on a bicycle. And in the corner, small and unmistakable, a man in a yellow coat standing under an awning, waiting for the rain to stop.',
-                'On the back of the photograph somebody had written a date: tomorrow, and an address. Not the address on the envelope. A different one.',
-                'Jin put the photograph in his pocket and finished his shift, and for the first time in eleven days he did not mind the rain.',
+            ('Part 3 — The Long Wait', [
+                'The marlin refuses to be landed, and Santiago talks to it as a '
+                'brother.',
+                'He is hurt, hungry and tired, and he keeps going because there '
+                'is nothing else he knows how to do. The sea is not cruel; it is '
+                'simply indifferent. The old man\'s dignity lies in continuing to '
+                'behave well when no one is watching.',
             ]),
-            ('Bright Day', [
-                'The address on the back of the photograph turned out to be a teashop that had closed in the spring.',
-                'The sign was still up. The chairs were still stacked. But the door was open, and inside, out of the rain, someone had set out two cups and a photograph of the city from above, and was waiting, very patiently, for the light of a bright day to come through the window and fall on the cup marked with his name.',
-                'Jin sat down. He did not ask who had set the cups out. In a city that has been raining for eleven days, you do not ask certain questions.',
-                'Outside, the rain stopped.',
+            ('Part 4 — The Fish Surfaces', [
+                'The marlin finally leaps clear of the water: it is enormous, '
+                'greater than the boat.',
+                'Santiago recognises it as a worthy adversary, and worthiness is '
+                'the only honor he wants. He wins the long fight, lashes the fish '
+                'to the side of the boat and begins the slow sail home, unaware '
+                'of how much of it will be taken from him.',
+            ]),
+            ('Part 5 — The Sharks', [
+                'Sharks smell the fish and come, and Santiago defends his catch '
+                'with an oar, a knife and a club.',
+                'The fish is stripped to bones before he reaches the harbour. He '
+                'sails home defeated in every measurable way and entirely '
+                'unbroken. The reader is left to decide what it means to lose '
+                'everything and keep something no one can take.',
             ]),
         ],
     },
     {
-        'title': 'Coffee Before Sunrise',
-        'author': 'dave',
-        'category': _('Romance'),
+        'title': 'Lord of the Flies',
+        'real_author': 'William Golding (1954)',
+        'author': 'frank',
+        'category': _('Mystery'),
         'summary': (
-            'Two night-shift workers keep meeting at the same twenty-four-hour '
-            'café at four in the morning, and neither will admit it is on purpose.'
+            'A reading of Lord of the Flies by William Golding (1954). After a '
+            'plane crash strands a group of boys on a deserted island, they try '
+            'to organise themselves into a civilised society — and slowly '
+            'discover what is underneath. The selected chapters trace the slide '
+            'from rules to hunt.'
         ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['slow-burn', 'second-chance', 'tea-shop'],
-        'views': 2110,
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'allegory', 'adventure', 'coming-of-age'],
+        'views': 5340,
         'chapters': [
-            ('Four in the Morning', [
-                'The café on Elston Avenue opened at five, but the back door was never locked, and the night staff had long ago agreed not to notice.',
-                'Sofia came in at four, as she did most mornings, and sat at the corner table that was closest to the radiator and furthest from the door. She ordered the same thing every time: black coffee, two sugars, and a slice of whatever hadn\'t sold the day before.',
-                'On the morning this story starts, someone was already in the corner.',
-                'A nurse, or a doctor, or somebody who had been awake for thirty hours in a uniform that was much too good for the hour. He had a cup of tea and a book he wasn\'t reading, and he looked up when she came in, and then looked down again very quickly.',
-                '"That\'s my table," Sofia said.',
-                '"It\'s a café," he said. "It\'s a public table."',
-                'She sat down opposite him anyway.',
+            ('Chapter 1 — The Sound of the Shell', [
+                'A boy called Ralph finds a conch shell on the beach and blows it '
+                'to call the others.',
+                'The boys gather, elect Ralph as leader, and explore the island. '
+                'Piggy suggests they use the conch to speak one at a time, a rule '
+                'that stands for whatever civilisation they still have. '
+                'The hunting instinct appears early, in Jack, long before it has '
+                'anything to hunt but the idea of hunting.',
             ]),
-            ('Two Sugars', [
-                'His name was Daniel. He worked nights at the hospital on the next block. He drank tea with so much milk in it that it was closer to a warm cloud than a drink, and he hated that he had been noticed.',
-                'They did not talk about their lives, at first. They talked about the weather, which was easy, and the café, which was easier, and the fact that the corner table was definitely the best table and that both of them knew it, which was not easy at all.',
-                'By the second week they had a system. He arrived at three-forty-five and got the corner table. She arrived at four and pretended to be annoyed. He made a great show of giving it up. She made a great show of letting him stay.',
-                'By the third week he knew how she took her coffee without asking, and she had started bringing two slices of cake.',
-                'Neither of them said the word "again" when they came back the next morning. They did not need to. The thing was already happening, the way morning happens.',
+            ('Chapter 2 — Fire on the Mountain', [
+                'The boys build a fire on the mountain to signal passing ships.',
+                'The signal fire needs tending, and the tending needs a system, '
+                'and the system needs a reason more urgent than fear. A small fire '
+                'escapes and burns part of the island, and one of the younger boys '
+                'is missing. The group\'s inability to keep a promise to itself is '
+                'the first crack.',
             ]),
-            ('Last Shift', [
-                'On the last Thursday of the month Daniel didn\'t come in.',
-                'Sofia got the corner table at four and drank one black coffee, and then another, and at five she went to work and did not think about it, and at six she thought about it, and at seven she called the hospital.',
-                'The nurse on the desk said he had transferred to a ward up north. A promotion, mostly nights still, starts Friday. "He said he left something at the café," the nurse said. "He was going to come back for it."',
-                'Sofia went back to the café that evening, though it wasn\'t her shift, and found the thing he had left on the corner table: a book he had never read, with a receipt from the hospital pharmacy used as a bookmark, and on the receipt, in his slightly ridiculous handwriting, the address of the ward up north and one sentence.',
-                '*Coffee is at four. You know the table.*',
+            ('Chapter 3 — Huts and Hunters', [
+                'Ralph tries to build shelters while Jack hunts and finds only '
+                'himself.',
+                'The tension between work and play, order and appetite, hardens '
+                'into a division. Simon understands the boys in a way neither '
+                'leader can: their fear is not of the beast on the island but of '
+                'the thing inside them.',
+            ]),
+            ('Chapter 4 — Painted Faces', [
+                'The hunters put paint on their faces, and something changes.',
+                'Painting is a mask, and behind a mask a person is free of being '
+                'himself. They kill a pig at last and celebrate the power of it. '
+                'Civilisation is reduced to habits, and habits can be dropped when '
+                'they become inconvenient.',
+            ]),
+            ('Chapter 5 — The Beast from the Air', [
+                'A dead airman falls from the sky with a parachute, and the boys '
+                'believe they have found the beast.',
+                'Ralph calls an assembly, and Jack attacks the rules themselves. '
+                'The conch, once the instrument of order, is shouted down, and the '
+                'group begins to split along the fault line that has been widening '
+                'for four chapters.',
+            ]),
+            ('Chapter 8 — Gift for the Darkness', [
+                'Jack makes his own tribe and demands that the beast be given a '
+                'gift.',
+                'The tribe kills a sow with terrible cruelty and plants its head '
+                'on a stick. The head, the lord of the flies, speaks to Simon in '
+                'the heat of a hallucination, telling him the beast is inside all '
+                'of them. It is the centre of the book\'s argument.',
+            ]),
+            ('Chapter 12 — Cry of the Hunters', [
+                'The tribe hunts Ralph across the island with fire, and the '
+                'narrow, awful ending arrives.',
+                'Smoke covers the island, and in the last pages a naval officer '
+                'looks down in aesthetic disapproval. The boys are rescued into '
+                'the world they failed to build for themselves. The reader is left '
+                'with the question the officer never asks.',
             ]),
         ],
     },
     {
-        'title': 'Orbital Decay',
+        'title': 'The Turn of the Screw',
+        'real_author': 'Henry James (1898)',
+        'author': 'bob',
+        'category': _('Mystery'),
+        'summary': (
+            'A reading of The Turn of the Screw by Henry James (1898). A young '
+            'governess takes charge of two children at a remote country house '
+            'and becomes convinced that the estate is haunted by two former '
+            'servants and that the children are in danger. The selected passages '
+            'follow the governess\'s account.'
+        ),
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'gothic', 'mystery', 'english', 'public-domain'],
+        'views': 3620,
+        'chapters': [
+            ('Section 1 — The Manuscript', [
+                'A gathering of friends listens while one of them reads an old '
+                'manuscript, the testimony of a governess long dead.',
+                'The frame is deliberate: the story is told second-hand, by a '
+                'narrator who cannot verify it. From the first paragraph the '
+                'reader is invited to doubt what is about to be reported, even as '
+                'the storyteller insists on its truth.',
+            ]),
+            ('Section 2 — Arrival at Bly', [
+                'The governess arrives at Bly, the country house, to care for '
+                'Miles and Flora.',
+                'The children are beautiful and disconcerting, and the household '
+                'is unfailingly kind. The governess falls quickly in love with her '
+                'position, and with the idea of what she owes the children. '
+                'Already her account is shaped by a need to be the one who saves '
+                'them.',
+            ]),
+            ('Section 3 — The Figure on the Tower', [
+                'One evening the governess sees a man standing on the roof.',
+                'No one else reports seeing him; the description she gives later '
+                'matches Peter Quint, a former valet, though she does not yet '
+                'know his name. The scene is the hinge of the whole story: '
+                'something was seen, or something was imagined, and the text will '
+                'not say which.',
+            ]),
+            ('Section 4 — The Second Figure', [
+                'The governess sees a second figure, a woman, and is told that it '
+                'is Miss Jessel, the former governess.',
+                'The housekeeper, Mrs Grose, confirms the identities and grows '
+                'frightened. From this point the strict reading of events is '
+                'replaced by a reading of motives: the governess believes the dead '
+                'mean to possess the children, and she sets out to stop them.',
+            ]),
+            ('Section 6 — The Threat Named', [
+                'The governess decides that Miles and Flora know more than they '
+                'admit.',
+                'Miles is expelled from school for reasons nobody explains, and '
+                'the silence is treated as further proof of corruption. The '
+                'governess begins to filter every fact through her fear. The '
+                'reader is asked, again and again, whether she is a witness or a '
+                'cause.',
+            ]),
+            ('Section 10 — Flora and the Lake', [
+                'Flora escapes with the governess and Mrs Grose to the lake, where '
+                'the governess insists she sees Miss Jessel again.',
+                'The child denies it, and the housekeeper sees nothing. The '
+                'governess\'s authority over the household begins to break. '
+                'The gap between what she sees and what others see is now the '
+                'central problem of the story.',
+            ]),
+            ('Section 15 — The Final Struggle', [
+                'The story narrows to a locked room and a conversation between the '
+                'governess and Miles.',
+                'She demands the truth from him and, in a moment that is argued '
+                'over by every reader of the book, the child dies. The last lines '
+                'are as ambiguous as the first. The reader must decide whether '
+                'the governess saved the boy or destroyed him.',
+            ]),
+            ('Section 20 — The Unanswered Question', [
+                'The manuscript closes without resolving its own mystery.',
+                'Was Bly truly haunted? Was Miles possessed, or merely frightened '
+                'by the woman who was supposed to protect him? Henry James leaves '
+                'the evidence exactly as it is, and that refusal is the book\'s '
+                'design. The horror is that no conclusion is ever offered.',
+            ]),
+        ],
+    },
+    {
+        'title': 'Frankenstein',
+        'real_author': 'Mary Shelley (1818)',
+        'author': 'carol',
+        'category': _('Science Fiction'),
+        'summary': (
+            'A reading of Frankenstein by Mary Shelley (1818). Victor Frankenstein, '
+            'a young scientist, succeeds in creating a living being from dead '
+            'matter — and abandons it in horror. The creature, rejected by '
+            'everyone and taught only cruelty, turns against its maker. One of '
+            'the founding works of science fiction.'
+        ),
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'science-fiction', 'gothic', 'english', 'public-domain'],
+        'views': 5460,
+        'chapters': [
+            ('Letter 1 — The Arctic', [
+                'Robert Walton, an arctic explorer bound for the North Pole, writes '
+                'to his sister about his mission and his loneliness.',
+                'The framing narrative establishes the book\'s central weathers: '
+                'ice, isolation, and a pursuit that is also an obsession. Before '
+                'Frankenstein appears on the ice, the reader already understands '
+                'that the search for knowledge can turn a seeker into a prisoner.',
+            ]),
+            ('Chapter 1 — Family and Ambition', [
+                'Victor Frankenstein describes his Genevan childhood and his early '
+                'fascination with natural philosophy.',
+                'He reads the alchemists, then dismisses them, then returns to '
+                'them. At university in Ingolstadt a professor warns him off, and '
+                'another encourages him. His ambition — to discover the secret of '
+                'life — is presented as a noble desire with an ignoble blinkered '
+                'gaze.',
+            ]),
+            ('Chapter 4 — The Creation', [
+                'Victor discovers how to give life to dead matter and assembles a '
+                'human frame, taller and stronger than any man.',
+                'The famous night: the creature opens one dull yellow eye, and '
+                'Victor, terrified by what he has made, runs from his own creation. '
+                'The modern science-fiction premise is born in a single act of '
+                'refusal — a creator who abandons what he creates.',
+            ]),
+            ('Chapter 5 — The Death of William', [
+                'Victor\'s younger brother William is found murdered, and the '
+                'family servant Justine is accused.',
+                'Victor glimpses the creature in the woods near the scene and '
+                'explodes with guilt, but cannot bring himself to speak. Justine is '
+                'executed for a killing she did not commit. The novel binds '
+                'intellectual pride to innocent suffering as part of one chain.',
+            ]),
+            ('Chapter 7 — The Creature Speaks', [
+                'On a mountain the creature finds Victor and, at last, makes him '
+                'listen.',
+                'Its story is the heart of the book. It learned language, kindness '
+                'and grief by watching a family from hiding, and it learned hatred '
+                'when they drove it away. The creature\'s eloquence forces the '
+                'reader to weigh its suffering against its crimes.',
+            ]),
+            ('Chapter 11 — The Companion', [
+                'The creature demands one gift: a companion like itself.',
+                'Victor begins the work and then destroys what he has started. The '
+                'promise broken, the creature responds with a threat that reaches '
+                'into the heart of everything Victor loves. The bargain is the '
+                'novel\'s moral pivot.',
+            ]),
+            ('Chapter 16 — Elizabeth and the End', [
+                'The creature keeps its promise in the cruellest way possible, '
+                'and Victor\'s world collapses.',
+                'Everyone he loved is dead, and the pursuit to the arctic begins. '
+                'The book becomes a chase across ice, with two figures bound '
+                'together by creation and destruction. The scientist cannot stop '
+                'being responsible for what he made.',
+            ]),
+            ('Chapter 19 — Fire in the Ice', [
+                'Victor pursues the creature to the frozen sea, where Walton\'s '
+                'ship finds him.',
+                'He tells the whole story to Walton as a warning. The creature '
+                'appears one last time and grieves over its maker\'s death before '
+                'disappearing into the dark. The warning stands: knowledge without '
+                'care is a kind of violence.',
+            ]),
+            ('Chapter 24 — The Ghost of the Maker', [
+                'The final letters close the frame of the story.',
+                'Walton turns his ship around and agrees to live. The creature, '
+                'having lost the only person whose attention it wanted, goes to '
+                'its own ending. Mary Shelley\'s argument is not against science '
+                'but against the refusal to love what you make.',
+            ]),
+            ('Appendix — Author\'s Note', [
+                'Shelley describes the summer of 1816 — the "year without a summer" '
+                '— when a ghost-story contest at Villa Diodati produced the idea.',
+                'The book was written by a young woman of eighteen, and the '
+                'context matters: the same anxiety about human power over nature '
+                'that drives Victor drives the novel\'s lasting influence. It is '
+                'the oldest science-fiction premise and the most modern.',
+            ]),
+        ],
+    },
+    {
+        'title': 'The War of the Worlds',
+        'real_author': 'H. G. Wells (1898)',
+        'author': 'carol',
+        'category': _('Science Fiction'),
+        'summary': (
+            'A reading of The War of the Worlds by H. G. Wells (1898). The unnamed '
+            'narrator recounts how Martians invade England, destroy its armies, '
+            'and force the survivors into hiding. Wells wrote the first great '
+            'invasion story, and its cold-eyed logic about who survives still '
+            'feels contemporary.'
+        ),
+        'status': Novel.Status.COMPLETED,
+        'tags': ['classic', 'science-fiction', 'english', 'public-domain'],
+        'views': 4560,
+        'chapters': [
+            ('Book I, Ch. 1 — The Eve of the War', [
+                'The narrator opens with an essay on human complacency and the '
+                'watching eyes of a colder planet.',
+                'Wells sets a tone of reportage, not fantasy: this is told as a '
+                'thing that could happen. The Martians are said to be an older '
+                'civilisation, and the danger is not their malice but their '
+                'indifference. The Martian cylinders are already falling when the '
+                'chapter ends.',
+            ]),
+            ('Book I, Ch. 2 — The Falling Star', [
+                'A cylinder lands on Horsell Common, near the narrator\'s home in '
+                'Woking.',
+                'A crowd gathers to stare at the strange metal cylinder while '
+                'experts offer theories. It is a masterclass in the ordinary '
+                'response to the extraordinary: people stand around, decide it is '
+                'harmless, and go home to tea. The mistake will cost them '
+                'everything.',
+            ]),
+            ('Book I, Ch. 5 — The Heat-Ray', [
+                'The Martians emerge from the cylinder, and the first encounter '
+                'ends in slaughter.',
+                'A delegation of civilians waves a white flag and is destroyed by '
+                'a beam of light. Wells names it the Heat-Ray, and the reader '
+                'understands instantly that the technology gap is absolute. The '
+                'soldiers who later approach with artillery learn the same lesson.',
+            ]),
+            ('Book I, Ch. 10 — The Advance', [
+                'The fighting-machines stride over the countryside, and the '
+                'narrator flees.',
+                'The army is routed, and the narrator\'s attempt to return to his '
+                'wife separates them. From here the book is a survival story as '
+                'much as an invasion story, and the observer\'s fear is written '
+                'more vividly than the battles.',
+            ]),
+            ('Book I, Ch. 13 — The Thunder Child', [
+                'An ironclad ship, the Thunder Child, destroys a fighting-machine '
+                'as it escorts a convoy of refugees.',
+                'It is the one moment of human triumph in the war, and it is '
+                'written with real pathos. The ship goes down with the enemy, and '
+                'the reader understands that victory, on this scale, is measured '
+                'in moments of dignity rather than in territory.',
+            ]),
+            ('Book II, Ch. 2 — Under the Ruins', [
+                'The narrator takes shelter in an empty house that collapses '
+                'during the Martian advance.',
+                'Trapped with a half-mad curate, he watches the Martian camps from '
+                'a hole. The novel\'s most claustrophobic passages are here, where '
+                'humanity is reduced to peeping at its replacement. The curate\'s '
+                'despair is a warning about what fear does to the mind.',
+            ]),
+            ('Book II, Ch. 8 — Dead London', [
+                'The narrator emerges into a silent, emptied city.',
+                'London is a stage of abandoned houses and quiet roads. The scale '
+                'of the omission and the grief feel oddly peaceful, and Wells uses '
+                'the emptiness to show what had been taken for granted: crowds, '
+                'noise, the assumed permanence of daily life.',
+            ]),
+            ('Book II, Ch. 9 — The Martians Die', [
+                'The narrator discovers the Martians dead, killed by bacteria to '
+                'which humanity is immune.',
+                'There is no human heroism in the victory, and that is the point. '
+                'The novel refuses to flatter us: survival is a matter of '
+                'biology, not courage. The ending is relief without triumph.',
+            ]),
+            ('Book II, Ch. 10 — Epilogue', [
+                'The narrator returns to his wife and reflects on what the invasion '
+                'meant.',
+                'Wells closes with a plea for confidence in the future despite the '
+                'scale of the threat, and a warning that the lesson has not been '
+                'learned. The book\'s final image is of ordinary life resumed — '
+                'and the awareness that it is always conditional.',
+            ]),
+        ],
+    },
+    {
+        'title': 'The Time Machine',
+        'real_author': 'H. G. Wells (1895)',
         'author': 'bob',
         'category': _('Science Fiction'),
         'summary': (
-            'The last crew of a dying space station has eleven days of fuel and '
-            'one very stubborn reason to stay.'
+            'A reading of The Time Machine by H. G. Wells (1895). An inventor in '
+            'Victorian London builds a machine that carries him to the year '
+            '802,701, where he finds humanity split into the gentle Eloi and the '
+            'underground Morlocks. The novella that put time travel on the map.'
         ),
         'status': Novel.Status.COMPLETED,
-        'tags': ['space-opera', 'ai', 'found-family'],
-        'views': 5340,
+        'tags': ['classic', 'science-fiction', 'english', 'public-domain', 'adventure'],
+        'views': 3980,
         'chapters': [
-            ('Eleven Days', [
-                'The station was called Tern, and it had eleven days left.',
-                'This was not a secret. Commander Ito had called the crew into the galley on the first morning of the countdown and written the number on the whiteboard, and to her surprise nobody had argued. They had all done the maths on the flight up. Tern was old, the resupply had been cancelled, and the orbit was decaying the way old things decay: slowly, and then all at once.',
-                '"We can take the escape craft on day ten," Ito said. "That gives us nine days to finish the survey and one day to get our things."',
-                'The crew looked at each other around the galley table. Then the youngest of them, a hydroponics tech named Sasha, raised a hand.',
-                '"What if we don\'t leave on day ten?"',
+            ('Chapter 1 — The Fourth Dimension', [
+                'At a dinner party the Time Traveller argues that time is simply '
+                'another dimension.',
+                'His guests are puzzled and amused, and the conversation wanders '
+                'into spaces shaped like the scientific debates of the 1890s. He '
+                'promises to prove his claim, and the promise is the premise of '
+                'the novella: a scientific idea taken seriously as a story.',
             ]),
-            ('The Stubborn Reason', [
-                'The stubborn reason was the seed vault.',
-                'Four thousand varieties of rice, wheat, tomato, alfalfa, and a hundred other things nobody had eaten in generations. It was the whole point of Tern, the reason it had been built at all, and it sat in the cold section at the back of the station, quietly doing what seeds do: waiting.',
-                'The escape craft could carry seven people. It could carry the vault, too, if you got rid of the seats, the life support, and, presumably, the people.',
-                '"There has to be another way," Sasha said.',
-                'There was another way. There was always another way. The trick was finding it before the orbit found you.',
+            ('Chapter 2 — The Dinner', [
+                'A week later the guests return to find their host late and '
+                'dishevelled.',
+                'He tells them he has just travelled through time and shows them '
+                'the machine. This chapter is a scene, not a journey: it exists to '
+                'place the audience in the position of the reader, hearing an '
+                'impossible account and choosing whether to believe it.',
             ]),
-            ('The Push', [
-                'The other way turned out to involve a lot of maths and one very illegal manoeuvre.',
-                'Tern had a manoeuvring thruster on its long axis, designed to keep it steady in orbit and used perhaps twice a year. If you fired it for long enough — and nobody had ever fired it for long enough — you could push the station into a higher, slower orbit. The kind that would keep you up there for another eighteen months.',
-                'The fuel budget said nine days. The maths said eighteen months. The difference was that eighteen months would leave them with nothing to land with, if they ever wanted to land.',
-                'Commander Ito looked at the whiteboard for a long time. Then she crossed out the number eleven and wrote a new number underneath it.',
-                '"Okay," she said. "Let\'s do the stupid thing."',
+            ('Chapter 3 — Into the Future', [
+                'The Time Traveller sends the machine forward for the first time.',
+                'The world outside the window speeds through days and nights and '
+                'then through seasons, then years. The sensation of acceleration '
+                'is what makes the sequence work. He stops in the far future and '
+                'steps out into a world of strange, gentle people.',
             ]),
-            ('Eighteen Months', [
-                'The push took three days and nearly killed them twice.',
-                'On the first day a coolant line froze in the cold section, and Sasha spent six hours in a suit at minus forty sealing it with tape and prayer. On the third day the manoeuvre overran by four minutes, and the whole station rang like a struck bell, and every loose object in the galley — including the whiteboard — floated slowly up to the ceiling and stayed there.',
-                'On the fourth day they all went out to the observation deck, because it was tradition, and looked down at the earth, which had not changed at all.',
-                '"Eighteen months," Sasha said.',
-                '"Eighteen months," Ito agreed.',
-                'Behind them, in the cold section, four thousand varieties of seed went on quietly doing what seeds do: waiting for somebody to come and plant them.',
+            ('Chapter 4 — The Eloi', [
+                'The Eloi are small, kind, playful and utterly without curiosity or '
+                'fear.',
+                'They live on fruit and spend their days in gardens and ruined '
+                'buildings, and the Traveller assumes he has found the end of '
+                'history: humanity perfected into innocence. The reader is allowed '
+                'to share his assumption for a few pages before it is broken.',
             ]),
-            ('The Message Home', [
-                'The first message home reached them on day forty, at the speed of light and with all the warmth the speed of light allows.',
-                'It was short. It was from the agency, and it said, in the language agencies use, that the resupply had been reconsidered, and that a ship was on its way, and that they should not, under any circumstances, do anything else stupid.',
-                'Ito read it aloud in the galley. When she had finished, nobody said anything for a moment. Then Sasha laughed, and then they all laughed, and then — because they were tired, and because eighteen months is a long time, and because they had done the stupid thing and it had worked — they went out to the observation deck one more time, and watched the sun come up over the rim of the world.',
-                'The seeds, in the cold section, went on waiting.',
+            ('Chapter 5 — The Morlocks', [
+                'The Traveller realises the Eloi and the Morlocks are two halves of '
+                'one species.',
+                'The Morlocks live underground, feed the Eloi, and are the reason '
+                'the Eloi have no fear. The class division of the Victorian world '
+                'has become a species division, and the Traveller\'s horror is '
+                'aimed at what his own society might become.',
             ]),
-        ],
-    },
-    {
-        'title': 'The Ninth House',
-        'author': 'alice',
-        'category': _('Mystery'),
-        'summary': (
-            'A retired astrologer is asked to solve a murder using only the '
-            'twelve houses — and one of them is missing from the chart.'
-        ),
-        'status': Novel.Status.ONGOING,
-        'tags': ['whodunit', 'unreliable-narrator'],
-        'views': 880,
-        'chapters': [
-            ('The Chart', [
-                'The first thing Mrs Adeyemi noticed about the chart was that it had thirteen houses.',
-                'The young detective who had brought it to her had the good grace to look embarrassed. "The computer drew it," he said. "I know there are only twelve. I thought the software was broken."',
-                'Mrs Adeyemi turned the paper over and turned it back and held it up to the lamp. Thirteen houses, drawn in a neat mechanical hand, with the angles marked and the planets placed and a thirteenth wedge tucked in where the seventh should have been, or the fourth, depending on which way you read it.',
-                '"The software isn\'t broken," she said. "Somebody wanted you to see this."',
-                'She had been retired for eleven years, and she had promised herself she would not do this again, and yet here she was, taking out her good pen, because a chart with thirteen houses is not a mistake. It is a confession.',
+            ('Chapter 8 — The Far Future', [
+                'Travelling thirty million years forward, the Traveller sees the '
+                'earth dying.',
+                'The sun is red, the cold is enormous, and the last living things '
+                'are perhaps crabs and moss. The scale of the chapter is '
+                'cosmological: the traveller is not visiting another era but the '
+                'end of everything.',
             ]),
-            ('Twelve Doors', [
-                'A birth chart is a house with twelve doors, and every door leads to a different room of a person\'s life.',
-                'The first house is the self, and the seventh is the other, and the fourth is home, and the tenth is work, and so on around the circle, until you come back to the beginning and find that the house you started in has changed.',
-                'The chart on Mrs Adeyemi\'s desk had a thirteenth door, wedged in between the seventh and the eighth, and behind it she could not read anything at all.',
-                'She put down her pen. In forty years of reading charts she had never had a door she could not open. It was, she decided, either a very clever forgery or a very frightened client.',
+            ('Chapter 9 — The Return', [
+                'The Traveller returns to the present and tells his story once '
+                'more, in the same room, to the same guests.',
+                'Then, on a second journey, he does not come back — or he comes '
+                'back somewhere no one can follow. The novella leaves the fate of '
+                'its hero open, and asks the reader to keep an uncomfortable '
+                'vigilance about the future.',
             ]),
-            ('The Missing Room', [
-                'The client, when she finally met him, was a man in his forties with a face like a well-kept garden.',
-                'He did not want his horoscope read. He wanted to know who had drawn the chart. He said he had found it in his late wife\'s desk, along with a letter addressed to him, which he had not opened, and which he had brought with him in a brown envelope with the string wrapped twice around the button.',
-                '"Why haven\'t you opened it?" Mrs Adeyemi asked.',
-                'The man looked at the envelope for a long time. "Because I\'m afraid it will explain," he said. "And I don\'t think I want the explanation."',
-                'Mrs Adeyemi, who had spent her whole life explaining, understood him perfectly, and opened it herself.',
+            ('Chapter 16 — The Epilogue', [
+                'The narrator reflects on what was seen and what was not settled.',
+                'Whether the Traveller ever returned, and what future he chose, '
+                'remains unknown. Wells ends on a note of humble uncertainty '
+                'about the human capacity to understand its own future, which is '
+                'why the book is still read.',
             ]),
         ],
     },
@@ -489,57 +851,55 @@ NOVELS = [
 # purpose — the "Translate" button is the point of mixing them.
 # ---------------------------------------------------------------------------
 COMMENTS = [
-    # The Lantern Keeper
-    ('The Lantern Keeper', 0, 'erin', 'That cliffhanger at the end had me reloading the page. Mara is such a well-drawn kid.', None, ['alice', 'dave'], False),
-    ('The Lantern Keeper', 0, 'dave', '第一章的節奏很好，期待後面會揭開燈塔的來歷。', None, ['alice'], False),
-    ('The Lantern Keeper', 0, 'frank', '灯台の秘密が気になって、続きが待ちきれません。', None, ['alice', 'carol'], False),
-    ('The Lantern Keeper', 0, 'carol', 'Финал этой главы просто выбил меня из колеи. Очень красиво написано.', None, ['bob', 'erin'], False),
-    ('The Lantern Keeper', 0, 'bob', 'La atmósfera es increíble, casi se puede oler la sal del mar.', None, [], False),
-    ('The Lantern Keeper', 0, 'alice', 'Thank you! The sea is going to matter more than you think.', 'erin', [], False),
-    ('The Lantern Keeper', 1, 'frank', 'The visitor who is several people at once — that is a terrifying image and I love it.', None, ['alice'], False),
-    ('The Lantern Keeper', 1, 'dave', "Le brouillard qui « retient son souffle », c'est magnifique.", None, [], False),
-    ('The Lantern Keeper', 2, 'carol', 'The arrangement line gave me chills. This is going somewhere wonderful.', None, ['alice', 'frank'], False),
-    ('The Lantern Keeper', 4, 'erin', '最後那句「霧裡滿是燈光」太有畫面了，等不及想看下一章！', None, ['alice'], False),
-    ('The Lantern Keeper', 4, 'frank', '안개 속의 불빛이라는 마지막 문장이 너무 좋아요.', None, [], False),
-    # Signal from Ganymede
-    ('Signal from Ganymede', 0, 'frank', 'As someone who works in this field: the eleven-minute interval is a lovely touch. It is exactly the kind of number a real engineer would obsess over.', None, ['alice', 'bob'], False),
-    ('Signal from Ganymede', 0, 'bob', 'Un semnal semnat cu propriul nume — genial. Este un început superb.', None, [], False),
-    ('Signal from Ganymede', 1, 'carol', '自分宛のメッセージが自分の筆跡で届くなんて、ぞっとしました。', None, ['alice'], False),
-    ('Signal from Ganymede', 2, 'erin', 'Момент со словами «проверила проводку» — это очень по-настоящему.', None, [], False),
-    # The Quiet Street
-    ('The Quiet Street', 0, 'frank', 'A house that exists only for some people. This is my kind of mystery.', None, ['bob'], False),
-    ('The Quiet Street', 0, 'erin', '門牌號碼那種矛盾感很毛骨悚然，作者很會營造氣氛。', None, [], False),
-    ('The Quiet Street', 1, 'dave', 'Zwei Listen, von denen nur eine wahr ist — das ist ein großartiger Satz.', None, ['bob'], False),
-    ('The Quiet Street', 3, 'carol', 'This spoiler-free comment: the ending is worth the whole book.', None, ['bob', 'alice', 'frank'], False),
-    ('The Quiet Street', 3, 'frank', 'Spoiler warning — the fingerprint in the steam is the clue that ties everything together.', None, [], True),
-    # Emberfall
-    ('Emberfall', 0, 'dave', 'A city where the bread rises twice as fast because the ground is warm. This is worldbuilding.', None, ['carol', 'erin'], False),
-    ('Emberfall', 1, 'erin', 'エンバーが「お腹が空いた」と囁く場面、息を止めて読みました。', None, [], False),
-    ('Emberfall', 3, 'frank', '«Ты — это не твой город» — вот это поворот.', None, ['carol'], False),
-    # The Cartographer's Daughter
-    ("The Cartographer's Daughter", 0, 'frank', 'The opening line about two kinds of border is going into my margins.', None, ['carol', 'bob'], False),
-    ("The Cartographer's Daughter", 2, 'erin', '審查官說「我母親的家就在那條線的另一邊」時，我真的倒抽一口氣。', None, ['carol'], False),
-    ("The Cartographer's Daughter", 3, 'bob', 'A quiet, perfect ending. More historical fiction like this, please.', None, ['carol'], False),
-    # Neon Rain
-    ('Neon Rain', 0, 'carol', '十一日間の雨と、同じ封筒。街の質感がすごく良いです。', None, ['dave'], False),
-    ('Neon Rain', 2, 'erin', 'The photograph of the bright day is the best image in the whole story.', None, [], False),
-    # Coffee Before Sunrise
-    ('Coffee Before Sunrise', 0, 'erin', 'I am the corner-table person. I see myself in this and I am not entirely comfortable.', None, ['dave', 'carol'], False),
-    ('Coffee Before Sunrise', 1, 'carol', '「早晨就是這樣發生的」這一句，溫柔得剛剛好。', None, ['dave'], False),
-    ('Coffee Before Sunrise', 2, 'frank', 'The receipt as a bookmark is such a small, human detail.', None, ['dave'], False),
-    # Orbital Decay
-    ('Orbital Decay', 0, 'carol', '«Одиннадцать дней» на белой доске — и сразу всё понятно про команду.', None, ['bob'], False),
-    ('Orbital Decay', 2, 'dave', "Let's do the stupid thing. Best commander line in recent memory.", None, ['bob', 'frank'], False),
-    ('Orbital Decay', 3, 'erin', '十八か月、という数字がとても好きです。希望の重さがある。', None, [], False),
-    # The Ninth House
-    ('The Ninth House', 0, 'frank', 'A chart with thirteen houses. My brain did a little flip.', None, ['alice'], False),
-    ('The Ninth House', 1, 'bob', 'Mrs Adeyemi is the detective we deserve.', None, ['alice', 'erin'], False),
+    # The Great Gatsby
+    ('The Great Gatsby', 0, 'erin', 'The green light at the end of the dock is the whole book in one image.', None, ['alice', 'dave'], False),
+    ('The Great Gatsby', 0, 'dave', '第一章的敘述者選得很好，Nick 既是局內人又是旁觀者。', None, ['alice'], False),
+    ('The Great Gatsby', 0, 'frank', 'その緑の光の象徴性が、読み終えた後まで残りますね。', None, ['alice', 'carol'], False),
+    ('The Great Gatsby', 1, 'carol', 'Долина пепла — самое страшное место в книге, гораздо страшнее любой смерти.', None, ['bob', 'erin'], False),
+    ('The Great Gatsby', 1, 'bob', 'La forma en que Fitzgerald describe el desierto industrial es brutal.', None, [], False),
+    ('The Great Gatsby', 1, 'alice', 'Thank you — the valley of ashes is where the dream is already dead.', 'carol', [], False),
+    ('The Great Gatsby', 4, 'frank', 'The reunion at Nick\'s house is so awkward and so tender at once.', None, ['alice'], False),
+    ('The Great Gatsby', 7, 'erin', '最後一句真的寫得極好，這個故事從一開始就注定失敗。', None, ['alice'], False),
+    ('The Great Gatsby', 7, 'frank', '그 마지막 문장은 영어로 읽어야 제 맛이죠.', None, [], False),
+    # Animal Farm
+    ('Animal Farm', 0, 'frank', 'Old Major\'s speech is a perfect example of rhetoric that feels noble until you see who owns it.', None, ['erin', 'bob'], False),
+    ('Animal Farm', 4, 'bob', 'La façon dont le vent est retourné contre Snowball est glaçante.', None, [], False),
+    ('Animal Farm', 6, 'carol', 'Правка заповедей на стене — гениальный образ. Это вся история цензуры.', None, ['erin'], False),
+    ('Animal Farm', 9, 'dave', '"All animals are equal, but some are more equal than others" — 這句永遠不會過時。', None, ['erin', 'frank'], False),
+    # Of Mice and Men
+    ('Of Mice and Men', 0, 'dave', 'The dream is stated so early that you know it is doomed from the first page.', None, ['frank'], False),
+    ('Of Mice and Men', 4, 'erin', '那一章我幾乎停下來不敢往下讀，太難受了。', None, ['dave'], False),
+    ('Of Mice and Men', 5, 'frank', 'Die letzte Szene am Fluss ist fast unerträglich still.', None, ['dave'], False),
+    # The Old Man and the Sea
+    ('The Old Man and the Sea', 0, 'frank', 'Eighty-four days — Hemingway tells you everything about the old man with a single number.', None, ['erin'], False),
+    ('The Old Man and the Sea', 2, 'carol', 'Старик разговаривает с рыбой как с братом — это и есть главная мысль.', None, [], False),
+    ('The Old Man and the Sea', 4, 'erin', 'The sharks are not the villains; the sea is simply indifferent.', None, ['frank', 'bob'], False),
+    # Lord of the Flies
+    ('Lord of the Flies', 0, 'bob', 'The conch as a symbol of rules is introduced so quietly that you almost miss it.', None, ['frank'], False),
+    ('Lord of the Flies', 3, 'dave', '塗在臉上的顏料就是他們放縱自己的藉口。', None, [], False),
+    ('Lord of the Flies', 5, 'frank', 'カキの頭が語りかける場面、読んでいて息が止まりました。', None, ['bob'], True),
+    # The Turn of the Screw
+    ('The Turn of the Screw', 0, 'carol', 'The frame narrative is doing so much work — you are doubting the story before it starts.', None, ['bob'], False),
+    ('The Turn of the Screw', 2, 'bob', 'Ist die Gestalt auf dem Turm wirklich da? James lässt einen absichtlich zweifeln.', None, ['carol'], False),
+    ('The Turn of the Screw', 7, 'frank', '那個結局我到現在還不敢確定自己在讀什麼。', None, ['bob'], False),
+    # Frankenstein
+    ('Frankenstein', 2, 'carol', 'The night the creature opens its eye — the birth of science fiction in one paragraph.', None, ['dave', 'frank'], False),
+    ('Frankenstein', 4, 'erin', '生物低聲說話的時候，我反而害怕的對象變成了 Victor。', None, ['carol'], False),
+    ('Frankenstein', 5, 'frank', 'Существо учится любить, наблюдая за семьёй — это самая печальная часть книги.', None, ['carol'], False),
+    # The War of the Worlds
+    ('The War of the Worlds', 1, 'frank', 'The crowd standing around the cylinder is the most English thing in the book.', None, ['carol'], False),
+    ('The War of the Worlds', 5, 'dave', '半瘋的牧師那一章，比火星人本身更讓人不安。', None, ['carol'], False),
+    ('The War of the Worlds', 7, 'bob', 'That humanity survives by bacteria and not by courage is Wells being brutally honest.', None, ['carol', 'frank'], False),
+    # The Time Machine
+    ('The Time Machine', 3, 'carol', 'The eloi and the morlocks — the Victorian class system turned into two species.', None, ['bob'], False),
+    ('The Time Machine', 5, 'erin', '三十萬年後的地球那一章，讀起來像一首輓歌。', None, [], False),
+    ('The Time Machine', 6, 'frank', 'タイムトラベラーが帰ってこない終わり方が、かえって忘れられない。', None, ['bob'], False),
 ]
 
 # A deleted comment, to show the soft-delete state on the reader page.
 DELETED_COMMENT = {
     'username': 'frank',
-    'chapter': ('The Lantern Keeper', 0),
+    'chapter': ('The Great Gatsby', 0),
     'text': 'This was a duplicate post, sorry!',
 }
 
@@ -548,33 +908,33 @@ DISCUSSIONS = [
     {
         'user': 'frank',
         'title': 'What are you reading this month?',
-        'body': 'Looking for recommendations. I mostly read science fiction, but I am trying to branch out.',
+        'body': 'Looking for recommendations. I am rereading the classics for the first time since school. Where should I start?',
         'novel': None,
         'replies': [
-            ('erin', 'Try *Coffee Before Sunrise* if you want something gentle. *Emberfall* if you want something big.', None, ['frank']),
+            ('erin', 'Start with *Animal Farm* if you want something short. *The Old Man and the Sea* if you want something calm.', None, ['frank']),
             ('alice', 'Thank you for the kind words, Erin!', 'erin', []),
-            ('carol', 'If you have not read *The Quiet Street*, start there. It is short and it will ruin your afternoon in the best way.', None, ['frank', 'bob']),
+            ('carol', 'If you have not read *Frankenstein*, start there. It is short and it will change how you read science fiction.', None, ['frank', 'bob']),
         ],
     },
     {
         'user': 'carol',
-        'title': 'Discussion: how much worldbuilding is too much?',
-        'body': 'I keep writing entire histories for cities that appear for one paragraph. Is that a problem, or is it just how some of us work?',
-        'novel': 'Emberfall',
+        'title': 'Discussion: which ending hits hardest?',
+        'body': 'I keep thinking about endings. *Of Mice and Men* and *The Great Gatsby* both break your heart, but in completely different ways.',
+        'novel': 'Of Mice and Men',
         'replies': [
-            ('alice', 'I think it is only a problem if the reader can tell. If it is in the walls, keep it.', None, ['carol']),
-            ('dave', 'My rule: if a background detail does not change how a character walks down a street, it goes in a notes file, not the chapter.', None, ['carol', 'frank']),
+            ('alice', 'The Great Gatsby ending feels like grief; Of Mice and Men feels like a mercy that is also a murder.', None, ['carol']),
+            ('dave', 'My rule: an ending works if the last line re-reads the whole book. Both of these do.', None, ['carol', 'frank']),
             ('carol', 'That is a much more disciplined rule than mine, Dave. Noted.', 'dave', []),
         ],
     },
     {
         'user': 'bob',
-        'title': 'Spoilers: The Quiet Street ending — what did you notice?',
-        'body': 'I finished it last night. There is one detail in chapter four I cannot stop thinking about. What did everyone else spot?',
-        'novel': 'The Quiet Street',
+        'title': 'Spoilers: The Turn of the Screw — what did you decide?',
+        'body': 'I finished it last night. Is Bly actually haunted, or is the governess imagining all of it? What did everyone else decide?',
+        'novel': 'The Turn of the Screw',
         'replies': [
-            ('erin', 'The reflection in the window. That is all I will say.', None, ['bob']),
-            ('frank', 'And the letter with the date on it. That broke me a little.', None, []),
+            ('erin', 'I think the ambiguity is the whole point. The moment you decide, you lose it.', None, ['bob']),
+            ('frank', 'And the ending with Miles. That last page broke me a little.', None, []),
         ],
     },
     {
@@ -583,8 +943,8 @@ DISCUSSIONS = [
         'body': 'Post what you are reading, what you finished, and what you dropped. No judgement.',
         'novel': None,
         'replies': [
-            ('dave', 'Finished *Orbital Decay*. Cried on a bus. Ten out of ten.', None, ['erin']),
-            ('carol', 'Reading *Signal from Ganymede* and taking notes. Twelve pages of notes so far.', None, []),
+            ('dave', 'Finished *Of Mice and Men*. Cried on a bus. Ten out of ten.', None, ['erin']),
+            ('carol', 'Reading *Frankenstein* and taking notes. Twelve pages of notes so far.', None, []),
             ('alice', 'Thank you both!', None, []),
         ],
     },
@@ -603,9 +963,9 @@ DISCUSSIONS = [
 # someone's bell (recipient is the parent author or the novel author).
 # (recipient_username, kind, message, url)
 NOTIFICATIONS = [
-    ('alice', Notification.Kind.REPLY, 'Erin replied to your comment on The Lantern Keeper.', ''),
-    ('alice', Notification.Kind.NEW_CHAPTER, 'Dave is reading The Lantern Keeper.', ''),
-    ('bob', Notification.Kind.REPLY, 'Frank replied in "Spoilers: The Quiet Street ending".', ''),
+    ('alice', Notification.Kind.REPLY, 'Erin replied to your comment on The Great Gatsby.', ''),
+    ('alice', Notification.Kind.NEW_CHAPTER, 'Dave is reading The Great Gatsby.', ''),
+    ('bob', Notification.Kind.REPLY, 'Frank replied in "Spoilers: The Turn of the Screw".', ''),
 ]
 
 # Reports in the moderation queue.
@@ -615,27 +975,27 @@ REPORTS = [
 ]
 
 RATINGS = {
-    'The Lantern Keeper': {'erin': 5, 'dave': 4, 'frank': 5, 'bob': 4},
-    'Signal from Ganymede': {'frank': 5, 'carol': 4, 'bob': 3},
-    'The Quiet Street': {'frank': 5, 'erin': 4, 'dave': 5, 'carol': 3, 'alice': 4},
-    'Emberfall': {'dave': 5, 'erin': 4, 'frank': 4},
-    "The Cartographer's Daughter": {'frank': 5, 'erin': 5, 'bob': 4},
-    'Neon Rain': {'carol': 4, 'erin': 3},
-    'Coffee Before Sunrise': {'erin': 5, 'carol': 4, 'frank': 3},
-    'Orbital Decay': {'carol': 5, 'dave': 4, 'erin': 4, 'frank': 5},
-    'The Ninth House': {'frank': 4, 'bob': 4},
+    'The Great Gatsby': {'erin': 5, 'dave': 4, 'frank': 5, 'bob': 4},
+    'Animal Farm': {'frank': 5, 'carol': 4, 'bob': 3},
+    'Of Mice and Men': {'frank': 5, 'erin': 4, 'dave': 5, 'carol': 3, 'alice': 4},
+    'The Old Man and the Sea': {'dave': 5, 'erin': 4, 'frank': 4},
+    'Lord of the Flies': {'frank': 5, 'erin': 5, 'bob': 4},
+    'The Turn of the Screw': {'carol': 4, 'erin': 3},
+    'Frankenstein': {'erin': 5, 'carol': 4, 'frank': 3},
+    'The War of the Worlds': {'carol': 5, 'dave': 4, 'erin': 4, 'frank': 5},
+    'The Time Machine': {'frank': 4, 'bob': 4},
 }
 
 FAVORITES = {
-    'The Lantern Keeper': ['erin', 'dave', 'frank', 'carol'],
-    'Signal from Ganymede': ['frank', 'carol'],
-    'The Quiet Street': ['frank', 'erin', 'dave', 'alice', 'carol'],
-    'Emberfall': ['dave', 'erin', 'frank', 'bob'],
-    "The Cartographer's Daughter": ['frank', 'erin', 'bob', 'alice'],
-    'Neon Rain': ['carol', 'erin'],
-    'Coffee Before Sunrise': ['erin', 'carol', 'frank', 'alice'],
-    'Orbital Decay': ['carol', 'dave', 'erin', 'frank', 'bob'],
-    'The Ninth House': ['frank', 'bob', 'erin'],
+    'The Great Gatsby': ['erin', 'dave', 'frank', 'carol'],
+    'Animal Farm': ['frank', 'carol'],
+    'Of Mice and Men': ['frank', 'erin', 'dave', 'alice', 'carol'],
+    'The Old Man and the Sea': ['dave', 'erin', 'frank', 'bob'],
+    'Lord of the Flies': ['frank', 'erin', 'bob', 'alice'],
+    'The Turn of the Screw': ['carol', 'erin'],
+    'Frankenstein': ['erin', 'carol', 'frank', 'alice'],
+    'The War of the Worlds': ['carol', 'dave', 'erin', 'frank', 'bob'],
+    'The Time Machine': ['frank', 'bob', 'erin'],
 }
 
 # follower -> authors they follow
@@ -650,34 +1010,30 @@ FOLLOWS = {
 
 # reader -> [(title, chapter_index)] last-read positions
 READING_PROGRESS = {
-    'erin': [('The Lantern Keeper', 2), ('Coffee Before Sunrise', 1), ('The Quiet Street', 3)],
-    'dave': [('The Lantern Keeper', 1), ('Emberfall', 0)],
-    'frank': [('Signal from Ganymede', 1), ('Orbital Decay', 2)],
-    'carol': [('The Ninth House', 0)],
-    'bob': [('Coffee Before Sunrise', 0)],
+    'erin': [('The Great Gatsby', 2), ('Animal Farm', 1), ('Of Mice and Men', 3)],
+    'dave': [('The Great Gatsby', 1), ('The Old Man and the Sea', 0)],
+    'frank': [('Animal Farm', 1), ('Lord of the Flies', 2)],
+    'carol': [('Frankenstein', 0)],
+    'bob': [('The Time Machine', 0)],
 }
 
 OUTLINES = {
-    'The Lantern Keeper': [
-        ('Who is the girl?', 'She is the keeper who stayed. Reveal her name in chapter 6.'),
-        ('The debt', 'The sea always takes what it is owed — decide what the debt actually is.'),
-        ('Ending', 'Mara keeps the light. The girl leaves. The sea forgets for a while.'),
+    'The Great Gatsby': [
+        ('The green light', 'Symbol of the unreachable dream — keep it distant in every scene.'),
+        ('The eyes of Eckleburg', 'A billboard watching the valley of ashes; a false god of advertising.'),
+        ('Ending', 'The boats against the current — the past cannot be recovered.'),
     ],
-    'Signal from Ganymede': [
-        ('The other Irene', 'She is from a station that was never built. Or is she?'),
-        ('The window', 'Eleven minutes is not time, it is a countdown to a choice.'),
+    'Animal Farm': [
+        ('The commandments', 'Each revision should be visible to the reader before it is to the animals.'),
+        ('Boxer', 'The loyal worker whose strength is spent and then sold.'),
     ],
-    'The Quiet Street': [
-        ('The ninth house', 'It is not haunted. It is *remembered* into being by whoever needs it.'),
-        ('Hale', 'She has been to the house before, as a child, and forgot.'),
+    'Frankenstein': [
+        ('The frame', 'Walton and the creature both tell Victor\'s story from outside.'),
+        ('The companion', 'The one mercy Victor could give, and refuses.'),
     ],
-    'Emberfall': [
-        ('Guild rules', 'Three rules, and Tessa breaks the third on night two.'),
-        ('The war', 'It is a lie the Ember is listening to, not a real army.'),
-    ],
-    "The Cartographer's Daughter": [
-        ('Two kinds of border', 'The whole book in one line. Keep it as the epigraph.'),
-        ('The inspector', 'He is not the villain. He is the other half of the map.'),
+    'The War of the Worlds': [
+        ('The ordinary response', 'People decide the cylinder is harmless before they understand it.'),
+        ('Bacteria', 'The victory is biology, not heroism.'),
     ],
 }
 
@@ -927,7 +1283,7 @@ class Command(BaseCommand):
             )
 
     def _seed_reports(self, users, novels):
-        novel = novels['The Quiet Street']
+        novel = novels['Lord of the Flies']
         comment = Comment.objects.filter(
             chapter__novel=novel, is_spoiler=True).first()
         for username, target, reason in REPORTS:

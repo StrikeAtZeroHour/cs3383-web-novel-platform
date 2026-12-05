@@ -75,9 +75,9 @@ class SeedDemoTests(TestCase):
         self._run_seed()
         text = ' '.join(Comment.objects.values_list('content', flat=True))
         # Representative characters from each language we seeded on purpose.
-        self.assertIn('灯台', text)          # Japanese
-        self.assertIn('Финал', text)         # Russian
-        self.assertIn('燈塔', text)          # Traditional Chinese
+        self.assertIn('その', text)          # Japanese
+        self.assertIn('Долина', text)        # Russian
+        self.assertIn('敘述', text)          # Traditional Chinese
 
     def test_seed_is_idempotent(self):
         from interaction.models import Comment, Discussion, Favorite
