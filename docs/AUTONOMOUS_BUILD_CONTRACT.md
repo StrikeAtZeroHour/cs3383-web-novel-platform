@@ -58,7 +58,7 @@ For every `<UNSET>` field, determine the value from the repository and record it
 
 ### 2.3 REQUIREMENTS INDEX
 
-Detail, rationale, and edge cases are in `agent.md` under 需求清單. **On any conflict, `agent.md` wins**; log the conflict in RUNLOG.md. This index exists so you can build a traceability matrix without re-parsing the document.
+Detail, rationale, and edge cases are in `agent.md` under "Requirements list". **On any conflict, `agent.md` wins**; log the conflict in RUNLOG.md. This index exists so you can build a traceability matrix without re-parsing the document.
 
 Priority legend: MUST = required for the 27-item threshold; SHOULD = expected; BONUS = only if MUST and SHOULD are complete.
 
@@ -177,7 +177,7 @@ Priority legend: MUST = required for the 27-item threshold; SHOULD = expected; B
 
 ## 5. ASSUMPTIONS AND QUESTION POLICY
 
-**5.1 DEFAULT AND DECLARE.** When a detail is unspecified, choose the option consistent with `agent.md` 設計決策記錄 and existing conventions. Record it in `docs/agent/ASSUMPTIONS.md` as: ID | Assumption | Why | Reversible | What changes if wrong. Then proceed. Do not ask.
+**5.1 DEFAULT AND DECLARE.** When a detail is unspecified, choose the option consistent with `agent.md` "Design decision log" and existing conventions. Record it in `docs/agent/ASSUMPTIONS.md` as: ID | Assumption | Why | Reversible | What changes if wrong. Then proceed. Do not ask.
 
 **5.2 BLOCKING DEFINITION.** Ask only when all four hold:
 

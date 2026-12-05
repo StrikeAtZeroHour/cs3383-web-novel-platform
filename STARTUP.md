@@ -1,10 +1,10 @@
-# 啟動指南（How to Run）
+# How to Run
 
-## 一行搞定
+## One step
 
-雙擊 `run-local.cmd`。
+Double-click `run-local.cmd`.
 
-也可以從終端機執行：
+You can also run it from a terminal:
 
 ```powershell
 .\run-local.cmd
@@ -12,43 +12,51 @@
 
 ---
 
-## 它會做什麼
+## What it does
 
-1. 自動切換到 `src/`，用專案內的 `.venv`
-2. 依 `requirements.txt` 檢查並安裝缺少的套件
-3. 套用資料庫遷移（`migrate`）
-4. 啟動開發伺服器
+1. Switches to `src/` and uses the project's `.venv`
+2. Checks `requirements.txt` and installs anything missing
+3. Applies database migrations (`migrate`)
+4. Starts the development server
 
-這四步都在一個視窗裡完成，不需要你手動輸入任何指令。
+All of this happens in one window; you do not need to type any command.
+The shipped `src/db.sqlite3` already contains the demo data (9 novels, 37
+chapters, multilingual comments); re-seed it with `python manage.py seed_demo`
+or compile the UI catalogues with `src/tools/compile_po.py` whenever needed
+(see `ENVIRONMENT.md`).
 
 ---
 
-## 起來之後
+## Once it is running
 
-| 頁面 | 網址 |
+| Page | URL |
 |---|---|
-| 前台首頁 | <http://127.0.0.1:8000/> |
-| 後台管理 | <http://127.0.0.1:8000/admin/> |
+| Home page | <http://127.0.0.1:8000/> |
+| Admin panel | <http://127.0.0.1:8000/admin/> |
 
-按 `Ctrl + C` 停止伺服器。
+Press `Ctrl + C` to stop the server.
 
 ---
 
-## 示範帳號
+## Demo accounts
 
-| 帳號 | 密碼 | 角色 |
+| Account | Password | Role |
 |---|---|---|
-| `admin` | `admin12345` | 超級管理員（可進後台） |
-| `alice` | `demo12345` | 一般使用者 |
-| `bob` | `demo12345` | 一般使用者 |
+| `admin` | `admin12345` | Superuser (can open the admin panel) |
+| `alice` | `demo12345` | Regular user (author) |
+| `bob` | `demo12345` | Regular user (author) |
+| `carol` | `demo12345` | Regular user (author) |
+| `dave` | `demo12345` | Regular user (author) |
+| `erin` | `demo12345` | Regular user (reader) |
+| `frank` | `demo12345` | Regular user (reader) |
 
 ---
 
-## 進階
+## Advanced
 
 ```powershell
-.\run-local.cmd 8080           # 換 port
-.\start-server.cmd --no-deps   # 跳過套件檢查，啟動更快
+.\run-local.cmd 8080           # use a different port
+.\start-server.cmd --no-deps   # skip the dependency check for a faster start
 ```
 
-要跑測試、編譯翻譯、重置資料庫等，請參考 `ENVIRONMENT.md`。
+To run tests, compile catalogues, reset the database and so on, see `ENVIRONMENT.md`.

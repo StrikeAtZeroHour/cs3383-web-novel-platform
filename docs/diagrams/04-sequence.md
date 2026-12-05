@@ -1,70 +1,70 @@
 # UML Sequence Diagrams
 
-> Web Novel Platform — 五個核心用例的動態行為模型
-> 需求基準見 [`../../agent.md`](../../agent.md)；類別見 [`02-class-diagram.md`](02-class-diagram.md)；資料表見 [`03-er-diagram.md`](03-er-diagram.md)。
+> Web Novel Platform — dynamic behavior models for the five core use cases
+> Requirements baseline: [`../../agent.md`](../../agent.md); classes: [`02-class-diagram.md`](02-class-diagram.md); database tables: [`03-er-diagram.md`](03-er-diagram.md).
 
-## 為什麼需要這份文件
+## Why This Document Is Needed
 
-Use Case 圖只回答「系統能做什麼」，Class / ER 圖只回答「資料長什麼樣」。**兩者之間缺了「一次操作實際上跑了哪些步驟」**。Sequence Diagram 補上這一段，同時也是設計模式（Service Layer、Strategy）存在的直接證據。
+A Use Case diagram only answers "what can the system do", and a Class / ER diagram only answers "what does the data look like". **What is missing between the two is "what steps does a single operation actually go through"**. Sequence Diagrams fill this gap, and they are also direct evidence that the design patterns (Service Layer, Strategy) exist.
 
-## 五張圖的敘事順序
+## Narrative Order of the Five Diagrams
 
-這五張不是隨機挑選，而是**沿著一條完整的創作→互動生命週期**排列：
+These five diagrams are not chosen at random; they are arranged **along a complete creation-to-interaction lifecycle**:
 
 ```text
-SD-2 建立新書  →  SD-3 在自己書下建章節  →  SD-1 讀者收藏
+SD-2 Create a new novel  →  SD-3 Create a chapter under one's own novel  →  SD-1 Reader favorites
                         ↓                        ↓
-                  SD-5 刪除作品            SD-4 留言／回覆
+                  SD-5 Delete a novel            SD-4 Comment / reply
 ```
 
-| 圖 | 誰觸發 | 對象 | 資料變化 |
+| Diagram | Triggered by | Target | Data change |
 |---|---|---|---|
-| **SD-2** | 已登入用戶 | 作品（**建立**） | `INSERT novels_novel` |
-| **SD-3** | 作品作者 | 章節（建立／刪除） | `INSERT` / `UPDATE is_active` |
-| **SD-1** | 已登入用戶 | 收藏 | `INSERT interaction_favorite` |
-| **SD-4** | 已登入用戶 | 留言／回覆 | `INSERT interaction_comment` |
-| **SD-5** | 作品作者 / admin | 作品（**刪除**） | `DELETE` + CASCADE |
+| **SD-2** | Logged-in user | Novel (**create**) | `INSERT novels_novel` |
+| **SD-3** | Novel author | Chapter (create / delete) | `INSERT` / `UPDATE is_active` |
+| **SD-1** | Logged-in user | Favorite | `INSERT interaction_favorite` |
+| **SD-4** | Logged-in user | Comment / reply | `INSERT interaction_comment` |
+| **SD-5** | Novel author / admin | Novel (**delete**) | `DELETE` + CASCADE |
 
-> 注意 **SD-2 與 SD-3 的先後關係**：`Novel` 必須先存在，才能在其底下建立 `Chapter`（FK `chapter.novel_id → novel.id`）。因此 SD-3 一律在「自己剛建立的作品」上操作，並以 `AuthorOrAdminStrategy` 驗證歸屬。
+> Note the **ordering relationship between SD-2 and SD-3**: a `Novel` must exist before a `Chapter` can be created under it (FK `chapter.novel_id → novel.id`). Therefore SD-3 always operates on "the novel the user has just created", and verifies ownership via `AuthorOrAdminStrategy`.
 
-## 圖例與共同前提
+## Legend and Common Assumptions
 
-### 參與者命名對應
+### Participant Naming Mapping
 
-| 圖上名稱 | 實體 | 檔案位置 |
+| Name in Diagram | Entity | File Location |
 |---|---|---|
-| **Actor**（`Guest` / `User` / `Admin`） | 瀏覽器中的使用者 | — |
-| `View` | Django View（函式或 class-based view） | `novels/views.py`、`interaction/views.py` |
-| `Form` / `NovelForm` / `CommentForm` | Django `ModelForm`，負責驗證 | `novels/forms.py`、`interaction/forms.py` |
-| `Service` | `NovelService`（Service Layer） | `novels/services.py` |
+| **Actor** (`Guest` / `User` / `Admin`) | The user in the browser | — |
+| `View` | Django View (function-based or class-based view) | `novels/views.py`, `interaction/views.py` |
+| `Form` / `NovelForm` / `CommentForm` | Django `ModelForm`, responsible for validation | `novels/forms.py`, `interaction/forms.py` |
+| `Service` | `NovelService` (Service Layer) | `novels/services.py` |
 | `Strategy` | `AuthorOrAdminStrategy` / `CommentOwnerStrategy` | `accounts/permissions.py` |
-| `Model` | Django ORM model（Active Record） | `*/models.py` |
-| `DB` | SQLite（`db.sqlite3`） | — |
+| `Model` | Django ORM model (Active Record) | `*/models.py` |
+| `DB` | SQLite (`db.sqlite3`) | — |
 
-### 請求入口不畫進圖裡
+### Request Entry Point Is Not Drawn in the Diagrams
 
-Django 每個請求都經過 `URLRouter → View`，若每張圖都畫這兩段，只會讓圖變得難以閱讀。**本文件假設以下前提**：
+Every Django request goes through `URLRouter → View`. Drawing these two steps in every diagram would only make the diagrams harder to read. **This document assumes the following**:
 
 ```text
 Browser --HTTP--> config/urls.py --dispatch--> View
 ```
 
-`config/urls.py` 是 Front Controller（見 Class 圖的 Design Patterns 表）；圖上一律從 **Actor 直接連到 `View`**。
+`config/urls.py` is the Front Controller (see the Design Patterns table in the Class diagram); the diagrams always show the **Actor connected directly to the `View`**.
 
-### `Check login` 的意義
+### Meaning of `Check login`
 
-需登入的用例，`View` 內會有一個自訊息 `Check login`，代表：
+For use cases that require login, the `View` contains a self-message `Check login`, meaning:
 
-- 實作上是 `LoginRequiredMixin`（class view）或 `@login_required`（function view）
-- `alt` 分支「未登入 → 302 導向 `/accounts/login/`」在每張圖中只保留一次，避免重複
+- Implemented as `LoginRequiredMixin` (class view) or `@login_required` (function view)
+- The `alt` branch "not logged in → 302 redirect to `/accounts/login/`" appears only once in each diagram to avoid repetition
 
 ---
 
-## SD-1：收藏／取消收藏（Favorite a Novel）
+## SD-1: Favorite / Unfavorite a Novel (Favorite a Novel)
 
-**對應用例**：`Favorite Novel`　**需求**：D1、D2、A6
+**Corresponding use case**: `Favorite Novel`　**Requirements**: D1, D2, A6
 
-> 收藏與取消收藏**共用同一個 endpoint**，由 view 檢查 `Favorite` 是否已存在來決定要建立或刪除（toggle）。
+> Favoriting and unfavoriting **share the same endpoint**; the view checks whether a `Favorite` already exists to decide whether to create or delete it (toggle).
 
 ```mermaid
 sequenceDiagram
@@ -112,31 +112,31 @@ sequenceDiagram
     deactivate V
 ```
 
-### 說明
+### Explanation
 
-| 步驟 | 設計理由 |
+| Step | Design Rationale |
 |---|---|
-| **一個 endpoint、兩種行為** | 收藏與取消收藏是**互斥**操作，不需要兩個 URL；由「是否已收藏」決定分支，前端只需一顆按鈕 |
-| 先 `filter().first()` 再決定 | 已收藏時走 `delete()`，未收藏時走 `create()`；兩條路徑都只有一次寫入 |
-| 回傳 `302` 而非 `200` | Post/Redirect/Get 模式，避免使用者重新整理造成重複提交 |
-| **不顯示收藏數的即時更新** | 建立或刪除後直接 302 導回詳情頁，由頁面重新載入時計算收藏數，不需額外查詢 |
-| `UniqueConstraint(user, novel)` | 資料庫層的最後防線：即使併發請求同時通過檢查，唯一約束仍會阻擋重複列 |
+| **One endpoint, two behaviors** | Favoriting and unfavoriting are **mutually exclusive** operations and do not need two URLs; the branch is determined by "whether already favorited", and the front end only needs one button |
+| Call `filter().first()` first, then decide | If already favorited, take `delete()`; if not favorited, take `create()`; both paths perform exactly one write |
+| Return `302` instead of `200` | Post/Redirect/Get pattern, preventing duplicate submissions when the user refreshes |
+| **No real-time update of the favorite count** | After create or delete, redirect directly to the detail page with a 302; the count is computed when the page reloads, needing no extra query |
+| `UniqueConstraint(user, novel)` | The last line of defense at the database level: even if concurrent requests pass the check simultaneously, the unique constraint still blocks duplicate rows |
 
-### 對應關係
+### Mapping
 
-| 圖上元素 | Class 圖 | ER 圖 |
+| Element in Diagram | Class Diagram | ER Diagram |
 |---|---|---|
-| `Model`（收藏） | `Favorite` | `interaction_favorite` |
+| `Model` (favorite) | `Favorite` | `interaction_favorite` |
 | `UniqueConstraint` | `Favorite.UniqueConstraint(user, novel)` | `UNIQUE(user_id, novel_id)` |
 
 ---
 
-## SD-2：建立新書（Create a Novel）
+## SD-2: Create a Novel (Create a Novel)
 
-**對應用例**：`Create Novel`　**需求**：E2
+**Corresponding use case**: `Create Novel`　**Requirements**: E2
 
-> 這是平台內容的**起點**：使用者給定書名後，系統在 `novels_novel` 建立一筆新作品，並把 `author` 綁定為目前登入者。
-> 新書的 `is_published` 一律為 `False`（未曝光）；「發布」是後續的獨立動作，見下方「發布」段落。
+> This is the **starting point** of platform content: after the user provides a title, the system creates a new novel row in `novels_novel` and binds `author` to the currently logged-in user.
+> A new novel's `is_published` is always `False` (not exposed); "publishing" is a separate subsequent action, see the "Publish" section below.
 
 ```mermaid
 sequenceDiagram
@@ -187,74 +187,74 @@ sequenceDiagram
     deactivate V
 ```
 
-### 說明
+### Explanation
 
-| 步驟 | 設計理由 |
+| Step | Design Rationale |
 |---|---|
-| **`GET` 先渲染空表單** | 標準的 Create 流程：先看到表單，填寫後才 `POST`。圖上分成兩段請求避免混淆 |
-| `form.save(commit=False)` | 需要先補上 `author` 與 `is_published` 才能存檔；若直接 `save()`，會因為 `author` 未填而失敗 |
-| `novel.author = request.user` | **作者身分由伺服器決定，不由表單輸入**。若讓前端傳 `author`，使用者就能偽造作者 |
-| `novel.is_published = False` | 新作品一律未公開（E7）；要曝光需另外按「發布」 |
-| 驗證失敗回 `200` 而非 `302` | 必須保留使用者已填入的欄位與錯誤訊息 |
-| 成功回 `302` 到詳情頁 | Post/Redirect/Get，避免重新整理造成重複建立 |
-| **不經過 `NovelService`** | 建作品只涉及單一 model，`ModelForm` 已足夠；service 只保留「跨模型／需算順序」的操作（見 Class 圖的說明） |
+| **`GET` first renders an empty form** | Standard Create flow: see the form first, then `POST` after filling it in. The diagram splits it into two requests to avoid confusion |
+| `form.save(commit=False)` | `author` and `is_published` must be filled in before saving; calling `save()` directly would fail because `author` is empty |
+| `novel.author = request.user` | **The author identity is decided by the server, not by form input**. If the front end were allowed to send `author`, a user could forge the author |
+| `novel.is_published = False` | New novels are always unpublished (E7); exposure requires pressing "Publish" separately |
+| Validation failure returns `200`, not `302` | The fields already filled in by the user and the error messages must be preserved |
+| Success returns `302` to the detail page | Post/Redirect/Get, avoiding duplicate creation on refresh |
+| **Does not go through `NovelService`** | Creating a novel involves only a single model, so `ModelForm` is sufficient; the service is reserved for operations that "cross models / need ordering" (see the notes in the Class diagram) |
 
-### 建立後作品處於什麼狀態
+### What State Is the Novel In After Creation
 
 ```text
-建立（SD-2）  →  is_published=False   →  有人按「發布」才變 True
+Create (SD-2)  →  is_published=False   →  becomes True only after someone presses "Publish"
               ↗
-使用者看不到   →   作者自己看得到（我的作品）
+Users cannot see it   →   the author can see it (My Novels)
 ```
 
-| 動作 | 誰能做 | `is_published` |
+| Action | Who Can Do It | `is_published` |
 |---|---|---|
-| 建立新書 | 已登入用戶 | `False` |
-| 發布 | 作者本人 / admin | `True` |
-| 下架 | admin | `False` |
-| 刪除 | 作者本人 / admin | 記錄消失（硬刪除） |
+| Create a new novel | Logged-in user | `False` |
+| Publish | The author / admin | `True` |
+| Unpublish | admin | `False` |
+| Delete | The author / admin | Record is gone (hard delete) |
 
-### 附帶動作：發布（Publish，E7）
+### Accompanying Action: Publish (Publish, E7)
 
-「發布」是把作品從「未曝光」切換到「曝光」，流程只有兩步，因此不另立圖：
+"Publish" switches a novel from "not exposed" to "exposed"; it only takes two steps, so no separate diagram is drawn:
 
 ```text
 POST /novels/12/publish/
   → Check login
-  → AuthorOrAdminStrategy.can_edit(novel, request.user)   ← 只有作者或 admin
+  → AuthorOrAdminStrategy.can_edit(novel, request.user)   ← author or admin only
   → NovelService.publish(novel)
         novel.is_published = True
         novel.save()          →  UPDATE novels_novel SET is_published=1
   → 302 redirect to My Novels
 ```
 
-| 設計點 | 說明 |
+| Design Point | Explanation |
 |---|---|
-| 走 `NovelService.publish()` | 與 Class 圖、SD-3／SD-5 一致：**業務動作放 service，view 只處理 HTTP** |
-| 需要權限檢查 | 只有作者本人或 admin 能發布，否則一般人可發布他人作品 |
-| **不檢查章節數** | 「有沒有章節」不能作為發布條件。零章節的作品發布後，詳情頁顯示「暫無章節」（見 `agent.md` 設計決策第 7 條）。章節另有 `is_draft` / `scheduled_at` 控制單章可見性，與作品發布無關 |
+| Goes through `NovelService.publish()` | Consistent with the Class diagram and SD-3 / SD-5: **business actions live in the service, the view only handles HTTP** |
+| Requires a permission check | Only the author or an admin can publish; otherwise anyone could publish someone else's novel |
+| **Does not check the chapter count** | "Whether there are chapters" cannot be a publishing condition. After a zero-chapter novel is published, the detail page shows "no chapters yet" (see design decision #7 in `agent.md`). Chapters separately use `is_draft` / `scheduled_at` to control per-chapter visibility, which is unrelated to publishing the novel |
 
-### 對應關係
+### Mapping
 
-| 圖上元素 | Class 圖 | 需求 |
+| Element in Diagram | Class Diagram | Requirements |
 |---|---|---|
-| `NovelForm`（表單，不在 Class 圖） | — | E2、G3 |
+| `NovelForm` (form, not in the Class diagram) | — | E2, G3 |
 | `Novel.author` | `Novel` | E2 |
-| `Novel.is_published` | `Novel` | E2、E7、F2 |
-| `Novel.category` | `Novel`、`Category` | E2、B4 |
+| `Novel.is_published` | `Novel` | E2, E7, F2 |
+| `Novel.category` | `Novel`, `Category` | E2, B4 |
 
 ---
 
-## SD-3：在自己的作品下建立與刪除章節（Manage Chapters）
+## SD-3: Create and Delete Chapters Under One's Own Novel (Manage Chapters)
 
-**對應用例**：`Manage Chapters`　**需求**：E5、E6
+**Corresponding use case**: `Manage Chapters`　**Requirements**: E5, E6
 
-**前提**：作品 12 是由目前使用者建立的（見 SD-2），因此 `novel.author_id == user.id`。
+**Assumption**: Novel 12 was created by the current user (see SD-2), so `novel.author_id == user.id`.
 
-這張圖回答兩個問題：
+This diagram answers two questions:
 
-1. **誰可以建章節？** 只有作品作者本人或 admin（`AuthorOrAdminStrategy`）
-2. **章節編號怎麼維持？** 新增要算 `order`，刪除**不可以**動 `order`
+1. **Who can create chapters?** Only the novel's author or an admin (`AuthorOrAdminStrategy`)
+2. **How are chapter numbers maintained?** Creation must compute `order`; deletion **must not** touch `order`
 
 ```mermaid
 sequenceDiagram
@@ -351,59 +351,59 @@ end
 deactivate V
 ```
 
-### 說明
+### Explanation
 
-| 步驟 | 設計理由 |
+| Step | Design Rationale |
 |---|---|
-| **先查出 `novel` 再檢查權限** | 權限規則是「是不是**這本書**的作者」，因此必須先有 `novel` 物件才知道要比對誰 |
-| `can_edit(novel, user)` 而非 `can_edit(chapter, user)` | 章節沒有 `author` 欄位，作者是透過 `chapter.novel.author` 取得。傳 `novel` 讓策略不必知道物件型別 |
-| 權限通過才呼叫 service | service 只管資料，不管權限（見下方說明）；view 是唯一的守門人 |
-| `get_next_order()` 計算 `order` | 由 model 提供，避免 view 自己寫 `Max('order')` 聚合 |
-| 寫入 `published_at` | 章節建立時由 service 寫入 `now()`；v2 另有 `is_draft` / `scheduled_at` 控制單章可見性，作品曝光仍由 `is_published` 決定（SD-2） |
-| **刪除只改 `is_active`** | 若真正 `DELETE`，留言（`Comment.chapter` CASCADE）會一起消失，使用者無法回溯 |
-| **刪除後不重排 `order`** | 假設 1,2,3 刪掉 2，若把 3 改成 2，會與「未來新增的第 4 章」或既有資料衝突；保留 `order=3` 的空洞最安全 |
-| 唯一約束 `(novel, order)` | 新增時 `get_next_order()` 保證不撞號；刪除不重排保證不產生衝突 |
+| **Look up `novel` first, then check permission** | The permission rule is "is this user the author of **this novel**", so the `novel` object must exist first to know what to compare against |
+| `can_edit(novel, user)` rather than `can_edit(chapter, user)` | A chapter has no `author` field; the author is obtained via `chapter.novel.author`. Passing `novel` means the strategy does not need to know the object type |
+| Call the service only after the permission check passes | The service only handles data, not permissions (see the note below); the view is the single gatekeeper |
+| `get_next_order()` computes `order` | Provided by the model, avoiding the view writing its own `Max('order')` aggregation |
+| Write `published_at` | Written by the service as `now()` when the chapter is created; v2 additionally uses `is_draft` / `scheduled_at` to control per-chapter visibility, while novel exposure is still decided by `is_published` (SD-2) |
+| **Deletion only changes `is_active`** | If a real `DELETE` were performed, comments (`Comment.chapter` CASCADE) would disappear as well, and the user could not recover them |
+| **`order` is not recomputed after deletion** | Suppose 1,2,3 and 2 is deleted; changing 3 to 2 would conflict with "the 4th chapter added in the future" or with existing data; leaving a gap at `order=3` is the safest option |
+| Unique constraint `(novel, order)` | On creation, `get_next_order()` guarantees no collision; not recomputing on deletion guarantees no conflicts are introduced |
 
-### 為什麼 service 不檢查權限
+### Why the Service Does Not Check Permissions
 
-權限檢查統一在 **view 層**呼叫 `PermissionStrategy`，理由：
+Permission checks are made uniformly at the **view layer** by calling `PermissionStrategy`, for these reasons:
 
-- `NovelService` 的每個方法都能在單元測試中直接呼叫，不必先偽造 `User` 或 `Request`
-- 權限規則只有一處（`accounts/permissions.py`），改規則時不會漏改 service
-- service 可被 management command、seed script 重用，不受 HTTP session 限制
+- Every method of `NovelService` can be called directly in unit tests without first faking a `User` or `Request`
+- The permission rules live in exactly one place (`accounts/permissions.py`), so changing the rules never misses the service
+- The service can be reused by management commands and seed scripts, unrestricted by the HTTP session
 
-### 與 SD-5 的關係
+### Relationship to SD-5
 
 | | SD-3 | SD-5 |
 |---|---|---|
-| 對象 | 章節（子物件） | 作品（聚合根） |
-| 權限判斷 | `AuthorOrAdminStrategy.can_edit(novel, user)` | `AuthorOrAdminStrategy.can_edit(novel, user)` |
-| 刪除方式 | **軟刪除**（`is_active=False`） | **硬刪除**（`delete()` + CASCADE） |
-| 拒絕結果 | `403 Forbidden` | `403 Forbidden` |
+| Target | Chapter (child object) | Novel (aggregate root) |
+| Permission check | `AuthorOrAdminStrategy.can_edit(novel, user)` | `AuthorOrAdminStrategy.can_edit(novel, user)` |
+| Deletion style | **Soft delete** (`is_active=False`) | **Hard delete** (`delete()` + CASCADE) |
+| Rejection result | `403 Forbidden` | `403 Forbidden` |
 
-> 兩張圖使用**同一個策略類別**，證明 Strategy Pattern 的可重用性：規則寫一次，`Novel` 與 `Chapter` 共用。
+> The two diagrams use **the same strategy class**, demonstrating the reusability of the Strategy Pattern: the rule is written once and shared by `Novel` and `Chapter`.
 
-### 對應關係
+### Mapping
 
-| 圖上元素 | Class 圖 | 需求 |
+| Element in Diagram | Class Diagram | Requirements |
 |---|---|---|
-| `AuthorOrAdminStrategy.can_edit()` | `PermissionStrategy` 子類 | A6、E5 |
+| `AuthorOrAdminStrategy.can_edit()` | `PermissionStrategy` subclass | A6, E5 |
 | `NovelService.create_chapter()` | `NovelService` | E5 |
 | `Novel.get_next_order()` | `Novel` | E6 |
 | `NovelService.delete_chapter()` | `NovelService` | E5 |
-| `Chapter.is_active` / `Chapter.published_at` | `Chapter` | E5、F2 |
+| `Chapter.is_active` / `Chapter.published_at` | `Chapter` | E5, F2 |
 
-> **未畫進圖的 service 方法**：`reorder_chapter(chapter, new_order)`（E6 拖曳排序）流程形狀與 Part B 類似（檢查權限 → 調整 `order` → 存檔），但需要額外處理「兩章互換時的唯一約束暫存」。為了避免圖過於複雜，此方法僅在 Class 圖與測試案例中呈現。
+> **Service method not drawn in the diagram**: `reorder_chapter(chapter, new_order)` (E6 drag-and-drop sorting) has a flow shaped like Part B (check permission → adjust `order` → save), but it additionally needs to handle "temporarily holding the unique constraint while two chapters are swapped". To keep the diagram from becoming too complex, this method is only presented in the Class diagram and the test cases.
 
 ---
 
-## SD-4：留言與回覆（Comment and Reply）
+## SD-4: Comment and Reply (Comment and Reply)
 
-**對應用例**：`Post Comment` / `Reply to Comment`　**需求**：D3、D6、G3
+**Corresponding use case**: `Post Comment` / `Reply to Comment`　**Requirements**: D3, D6, G3
 
-`Reply to Comment` 在 Use Case 圖中是 `Post Comment` 的 **generalization**（回覆就是帶 `parent` 的留言）。因此這兩者共用**完全相同**的流程，差別只在 `parent_id` 是否有值。圖上用 `opt` 區塊表示。**v2 起回覆不限層數**：`parent` 可指向任何同章節的有效留言。
+In the Use Case diagram, `Reply to Comment` is a **generalization** of `Post Comment` (a reply is simply a comment carrying a `parent`). The two therefore share **exactly the same** flow; the only difference is whether `parent_id` has a value, which is shown with an `opt` block in the diagram. **Since v2, replies are unlimited in depth**: `parent` may point to any valid comment in the same chapter.
 
-> 回覆**層數不限**：`CommentForm.clean()` 只檢查 `parent_id` 指向的留言存在且未被軟刪除，並不要求 parent 本身是頂層留言，所以「回覆的回覆」也可以成立。
+> Replies have **no depth limit**: `CommentForm.clean()` only checks that the comment referenced by `parent_id` exists and has not been soft-deleted; it does not require the parent itself to be a top-level comment, so "a reply to a reply" is also allowed.
 
 ```mermaid
 sequenceDiagram
@@ -495,43 +495,43 @@ sequenceDiagram
     end
 ```
 
-### 說明
+### Explanation
 
-| 步驟 | 設計理由 |
+| Step | Design Rationale |
 |---|---|
-| 驗證放在 `CommentForm` | 這是**表單層**規則（使用者輸入），不是資料完整性規則，因此不放 `Model.clean()` 也不放資料庫 |
-| `clean_content()` | `strip()` 後為空 → `Comment cannot be empty.`；避免只有空白的留言 |
-| `clean()` 查 `Comment.objects.active()` | `parent_id` 指向的留言若已被軟刪除，回 `The comment you replied to no longer exists.`。**用 `active()` 而非 `get(pk=)`**，讓軟刪除的留言不能再被回覆 |
-| **回覆層數不限** | `clean()` 只檢查 `parent_id` 是否存在且 **active**，不要求 parent 是頂層留言（原始碼註解：`Multi-level replies are allowed`）；Use Case 圖的 generalization 仍然成立，因為回覆就是帶 `parent` 的留言 |
-| **失敗也回 `302`** | 兩個分支都以 `return redirect('novels:chapter_read', novel_pk=novel.pk, order=order)` 結束；失敗時 `messages.error` 取得 `form.errors.get('__all__')[0]`，沒有 `__all__` 錯誤則用 fallback 文字 |
-| 兩者共用一個 View | `Reply` 只是多了 `parent_id`，不需另開 view |
-| `comment.user = request.user` | 留言者由 session 決定，不由表單輸入 |
-| `save(commit=False)` 後才補三個外鍵 | `user` / `chapter` 不從表單取得，`parent` 經 `clean()` 驗證；三者都補好後才 `save()`，因此只發一次 `INSERT` |
-| `Comment` 獨立一條生命線 | `form.save(commit=False)` 回傳的是 **`Comment` 實例**，屬性賦值與 `save()` 都是對該實例發送，不是對類別層級的 `Model` |
-| **`comment.save()` 就是一般的 `Model.save()`** | `Comment` 繼承 `models.Model` 且**沒有覆寫 `save()`**（不像 `Chapter.save()` 會先算 `word_count`），所以這一行只發出**一次** `INSERT INTO interaction_comment`，內容包含先前剛設好的三個外鍵 `user_id`、`chapter_id`、`parent_id`，以及 `content`；`is_active` 取 default `1`、`is_spoiler` 取 default `0`、`created_at` 由 `auto_now_add` 填入 |
-| **成功路徑一定有寫入** | `messages.success` 在 `comment.save()` **之後**才呼叫；圖上 SQLite 在驗證通過分支收到 `INSERT`、在驗證失敗分支「完全不寫入」，兩條路徑分得清楚 |
+| Validation lives in `CommentForm` | This is a **form-layer** rule (user input), not a data-integrity rule, so it belongs neither in `Model.clean()` nor in the database |
+| `clean_content()` | Empty after `strip()` → `Comment cannot be empty.`; prevents whitespace-only comments |
+| `clean()` queries `Comment.objects.active()` | If the comment referenced by `parent_id` has been soft-deleted, return `The comment you replied to no longer exists.`. **Use `active()` rather than `get(pk=)`** so that soft-deleted comments can no longer be replied to |
+| **Replies are unlimited in depth** | `clean()` only checks that `parent_id` exists and is **active**; it does not require the parent to be a top-level comment (source comment: `Multi-level replies are allowed`); the generalization in the Use Case diagram still holds, because a reply is just a comment carrying a `parent` |
+| **Failure also returns `302`** | Both branches end with `return redirect('novels:chapter_read', novel_pk=novel.pk, order=order)`; on failure, `messages.error` takes `form.errors.get('__all__')[0]`, falling back to fallback text when there is no `__all__` error |
+| The two share one View | `Reply` merely adds `parent_id`, so no separate view is needed |
+| `comment.user = request.user` | The commenter is decided by the session, not by form input |
+| Fill in the three foreign keys after `save(commit=False)` | `user` / `chapter` are not obtained from the form, and `parent` is verified via `clean()`; all three are filled in before `save()`, so only one `INSERT` is issued |
+| `Comment` gets its own lifeline | `form.save(commit=False)` returns a **`Comment` instance**; attribute assignments and `save()` are sent to that instance, not to the class-level `Model` |
+| **`comment.save()` is just an ordinary `Model.save()`** | `Comment` inherits `models.Model` and **does not override `save()`** (unlike `Chapter.save()`, which computes `word_count` first), so this line issues exactly **one** `INSERT INTO interaction_comment`, containing the three foreign keys just set (`user_id`, `chapter_id`, `parent_id`) plus `content`; `is_active` takes default `1`, `is_spoiler` takes default `0`, and `created_at` is filled by `auto_now_add` |
+| **The success path always writes** | `messages.success` is only called **after** `comment.save()`; in the diagram, SQLite receives an `INSERT` on the validation-passed branch and "nothing is written at all" on the validation-failed branch, so the two paths are clearly distinguished |
 
-### 為什麼不用資料庫約束
+### Why No Database Constraint Is Used
 
-「回覆對象必須存在且未被刪除」是**跨列**檢查（parent 在另一列、而且是軟刪除狀態），單表的 `CHECK` 或 `FOREIGN KEY` 都無法表達。要資料庫層保證，得用 trigger 或在刪除時 CASCADE，對 prototype 而言成本過高。**應用層驗證 + 單元測試覆蓋**是合理取捨。
+"The reply target must exist and not be deleted" is a **cross-row** check (the parent is in another row and is in a soft-deleted state), which neither a single-table `CHECK` nor a `FOREIGN KEY` can express. Guaranteeing it at the database level would require a trigger or CASCADE on delete, which is too costly for a prototype. **Application-layer validation + unit test coverage** is a reasonable trade-off.
 
-### 對應關係
+### Mapping
 
-| 圖上元素 | Class 圖 | 需求 |
+| Element in Diagram | Class Diagram | Requirements |
 |---|---|---|
-| `CommentForm.clean_content()` / `clean()` | （表單，不在 Class 圖） | G3 |
-| `Comment.parent` | `Comment`（自關聯，程式允許任意層，D6 規格為一層） | D6 |
-| `Comment.objects.active()` / `.top_level()` | `Comment` QuerySet | D3、D6 |
-| `INSERT INTO interaction_comment`（`Comment.save()`） | `Comment` | D3、D6 |
+| `CommentForm.clean_content()` / `clean()` | (form, not in the Class diagram) | G3 |
+| `Comment.parent` | `Comment` (self-relation; the code allows any depth, while the D6 spec is one level) | D6 |
+| `Comment.objects.active()` / `.top_level()` | `Comment` QuerySet | D3, D6 |
+| `INSERT INTO interaction_comment` (`Comment.save()`) | `Comment` | D3, D6 |
 | `messages.error` / `messages.success` | Django framework | — |
 
 ---
 
-## SD-5：刪除作品的權限決策（Delete Novel with Permission Check）
+## SD-5: Permission Decision for Deleting a Novel (Delete Novel with Permission Check)
 
-**對應用例**：`Delete Novel`　**需求**：E4、A6、F1
+**Corresponding use case**: `Delete Novel`　**Requirements**: E4, A6, F1
 
-這張圖是 **Strategy Pattern** 存在的直接證據。若沒有 Strategy，這段判斷會散落在每個 view 的 `if` 裡；抽出來後，`Novel`、`Chapter`、`Comment` 三種物件可共用同一套「作者或 admin」語義。
+This diagram is direct evidence that the **Strategy Pattern** exists. Without a Strategy, this decision logic would be scattered across the `if` statements of every view; once extracted, the three object types `Novel`, `Chapter`, and `Comment` can share the same "author or admin" semantics.
 
 ```mermaid
 sequenceDiagram
@@ -584,101 +584,101 @@ sequenceDiagram
     deactivate V
 ```
 
-### 說明
+### Explanation
 
-| 步驟 | 設計理由 |
+| Step | Design Rationale |
 |---|---|
-| `can_edit()` 而非 `can_delete()` | 編輯與刪除的權限規則相同（作者本人或 admin），用同一個方法避免重複 |
-| `user.is_admin()` 而非直接讀 `is_staff` | Class 圖定義 `User.is_admin()` 為 admin 判定的**單一權威來源**；日後若改規則（例如加入「版主」群組），只需改一處 |
-| 回 `403` 而非 `404` | 物件確實存在且使用者已知其 ID，隱藏存在性沒有意義；`403` 讓除錯與測試更明確 |
-| 先檢查權限，再呼叫 service | service 不負責權限（見 SD-3 說明），避免每個 service 方法都要傳入 user |
-| **作品是硬刪除** | 與章節／留言的軟刪除不同：作品是聚合根，使用者預期整部作品消失；CASCADE 連帶清除章節、留言、收藏、評分 |
+| `can_edit()` rather than `can_delete()` | Editing and deleting share the same permission rule (author or admin), so a single method avoids duplication |
+| `user.is_admin()` rather than reading `is_staff` directly | The Class diagram defines `User.is_admin()` as the **single authoritative source** for admin determination; if the rule changes later (e.g. adding a "moderator" group), only one place needs updating |
+| Return `403` rather than `404` | The object really exists and the user already knows its ID, so hiding its existence is pointless; `403` makes debugging and testing clearer |
+| Check permission first, then call the service | The service is not responsible for permissions (see the SD-3 explanation), avoiding the need to pass a user into every service method |
+| **Novels are hard-deleted** | Unlike the soft deletion of chapters / comments: a novel is the aggregate root, and the user expects the whole novel to disappear; CASCADE also removes chapters, comments, favorites, and ratings |
 
-### 三個分支的意義
+### Meaning of the Three Branches
 
-| 分支 | 條件 | 結果 |
+| Branch | Condition | Result |
 |---|---|---|
-| 本人 | `novel.author_id == user.id` | 允許 |
-| admin | `user.is_admin()` 為真 | 允許（不論作者是誰） |
-| 其他登入者 | 兩者皆否 | `403 Forbidden` |
+| The author | `novel.author_id == user.id` | Allowed |
+| admin | `user.is_admin()` is true | Allowed (regardless of who the author is) |
+| Other logged-in users | Neither of the above | `403 Forbidden` |
 
-### 對應關係
+### Mapping
 
-| 圖上元素 | Class 圖 | 需求 |
+| Element in Diagram | Class Diagram | Requirements |
 |---|---|---|
-| `AuthorOrAdminStrategy.can_edit()` | `PermissionStrategy` 子類 | A6 |
-| `User.is_admin()` | `User`（external） | F1 |
+| `AuthorOrAdminStrategy.can_edit()` | `PermissionStrategy` subclass | A6 |
+| `User.is_admin()` | `User` (external) | F1 |
 | `NovelService.delete_novel()` | `NovelService` | E4 |
 
 ---
 
-## 設計模式展現對照
+## Design Pattern Evidence Comparison
 
-| 設計模式 | 由哪張圖證明 | 具體證據 |
+| Design Pattern | Proven By | Concrete Evidence |
 |---|---|---|
-| **Service Layer** | SD-3、SD-5 | `View → Service → Model` 三段式；`order` 計算、軟刪除不重排都在 service |
-| **Strategy** | SD-3、SD-5 | 兩張圖同用 `AuthorOrAdminStrategy.can_edit()`，證明規則可重用 |
-| **Active Record** | 全部五張 | `Model` 自身提供 `objects.create()`、`.save()`、`.delete()`、自訂方法（`get_next_order()`、`is_admin()`） |
-| **Template Method**（框架） | SD-2、SD-4 | `Form.is_valid()` / `Form.clean()` 是 Django 提供的 hook，覆寫即可 |
-| **Decorator**（框架） | 全部五張 | `Check login` 自訊息 = `@login_required` / `LoginRequiredMixin` |
+| **Service Layer** | SD-3, SD-5 | Three-tier `View → Service → Model`; `order` computation and "no reordering on soft delete" live in the service |
+| **Strategy** | SD-3, SD-5 | Both diagrams use `AuthorOrAdminStrategy.can_edit()`, proving the rule is reusable |
+| **Active Record** | All five | `Model` itself provides `objects.create()`, `.save()`, `.delete()`, and custom methods (`get_next_order()`, `is_admin()`) |
+| **Template Method** (framework) | SD-2, SD-4 | `Form.is_valid()` / `Form.clean()` are hooks provided by Django; overriding them is enough |
+| **Decorator** (framework) | All five | The `Check login` self-message = `@login_required` / `LoginRequiredMixin` |
 
-> **注意**：SD-2（建立新書）**刻意不使用** `NovelService`，因為只涉及單一 model。這反而是好事——證明 Service Layer 不是「到處包一層」，而是只用在需要跨模型或算順序的地方。報告中可以主動說明這個判準。
+> **Note**: SD-2 (creating a novel) **deliberately does not use** `NovelService`, because it involves only a single model. This is actually a good thing — it proves that the Service Layer is not about "wrapping a layer everywhere", but is used only where models must be crossed or ordering must be computed. The report can proactively explain this criterion.
 
 ---
 
-## 需求追溯表
+## Requirements Traceability Table
 
-| 需求 | 說明 | 由哪張圖涵蓋 |
+| Requirement | Description | Covered By |
 |---|---|---|
-| A6 | 權限規則 | SD-1（登入前置）、SD-3（作品歸屬）、SD-4、SD-5（三分支） |
-| D1 | 收藏／取消收藏 | SD-1 |
-| D2 | 我的收藏 | SD-1（收藏後寫入，列表頁讀取） |
-| D3 | 章節評論 | SD-4 |
-| D6 | 一層回覆 | SD-4（`CommentForm.clean()` 只驗證 parent 存在；程式允許跨層回覆） |
-| **E2** | **新建作品** | **SD-2** |
-| E4 | 刪除作品 | SD-5 |
-| E5 | 章節管理 | SD-3（權限 → 新增／刪除、`order` 策略） |
-| E6 | 章節排序 | SD-3（`get_next_order()`、不重排） |
-| E7 | 發布控制 | SD-2（新書預設 `is_published=False`；發布步驟以文字說明） |
-| F1 | Django Admin | SD-5（`user.is_admin()`） |
-| F2 | 內容下架 | SD-2（`is_published` 開關）、SD-3（軟刪除） |
-| G3 | 表單驗證 | SD-2（`NovelForm.is_valid()`）、SD-4（`CommentForm.clean()`） |
+| A6 | Permission rules | SD-1 (login precondition), SD-3 (novel ownership), SD-4, SD-5 (three branches) |
+| D1 | Favorite / unfavorite | SD-1 |
+| D2 | My Favorites | SD-1 (written on favorite, read on the list page) |
+| D3 | Chapter comments | SD-4 |
+| D6 | One-level replies | SD-4 (`CommentForm.clean()` only verifies that the parent exists; the code allows cross-level replies) |
+| **E2** | **Create novel** | **SD-2** |
+| E4 | Delete novel | SD-5 |
+| E5 | Chapter management | SD-3 (permission → create / delete, `order` strategy) |
+| E6 | Chapter ordering | SD-3 (`get_next_order()`, no reordering) |
+| E7 | Publish control | SD-2 (new novels default to `is_published=False`; the publish steps are described in text) |
+| F1 | Django Admin | SD-5 (`user.is_admin()`) |
+| F2 | Content unpublishing | SD-2 (`is_published` switch), SD-3 (soft delete) |
+| G3 | Form validation | SD-2 (`NovelForm.is_valid()`), SD-4 (`CommentForm.clean()`) |
 
-### 為什麼 E7「發布」沒有獨立圖
+### Why E7 "Publish" Has No Separate Diagram
 
-「發布」的完整流程只有 4 步（檢查登入 → 檢查權限 → `is_published=True` → 存檔），與 SD-2 的存檔段落形狀完全相同。畫成獨立圖會與 SD-2 高度重複，因此以 SD-2 的「附帶動作：發布」段落說明，並在追溯表中標註 `SD-2`。
+The complete "publish" flow has only 4 steps (check login → check permission → `is_published=True` → save), exactly the same shape as the save section of SD-2. Drawing it as a separate diagram would highly duplicate SD-2, so it is described in the SD-2 "Accompanying Action: Publish" section and marked as `SD-2` in the traceability table.
 
 ---
 
-## 已驗證
+## Verified
 
-十二段 Mermaid 語法已用 `@mermaid-js/mermaid-cli`（v12.2.0）實際渲染通過，PNG 輸出於同目錄：
+All twelve Mermaid blocks have been actually rendered with `@mermaid-js/mermaid-cli` (v12.2.0), with PNG outputs in the same directory:
 
-| 圖 | 檔案 | 狀態 |
+| Diagram | File | Status |
 |---|---|---|
-| SD-1 收藏作品 | `sequence-1-favorite.png` | ✅ |
-| SD-2 建立新書 | `sequence-2-create-novel.png` | ✅ |
-| SD-3 章節管理 | `sequence-3-chapter.png` | ✅ |
-| SD-4 留言回覆 | `sequence-4-comment.png` | ✅ |
-| SD-5 權限刪除 | `sequence-5-delete-permission.png` | ✅ |
-| SD-6 閱讀進度續讀（C5） | `sequence-6-reading-progress.png` | ✅ |
-| SD-7 草稿／定時發布（C6） | `sequence-7-chapter-draft.png` | ✅ |
-| SD-8 多層回覆＋按讚（D6 v2） | `sequence-8-comment-like.png` | ✅ |
-| SD-9 追蹤作者＋通知（v2） | `sequence-9-follow-notify.png` | ✅ |
-| SD-10 違規檢舉（F2 v2） | `sequence-10-report.png` | ✅ |
-| SD-11 討論版發文／回覆／按讚（v2 社群） | `sequence-11-discussion.png` | ✅ |
-| SD-12 留言即時翻譯（v2 社群） | `sequence-12-translate.png` | ✅ |
+| SD-1 Favorite a novel | `sequence-1-favorite.png` | ✅ |
+| SD-2 Create a novel | `sequence-2-create-novel.png` | ✅ |
+| SD-3 Chapter management | `sequence-3-chapter.png` | ✅ |
+| SD-4 Comment and reply | `sequence-4-comment.png` | ✅ |
+| SD-5 Delete with permission | `sequence-5-delete-permission.png` | ✅ |
+| SD-6 Reading progress / continue reading (C5) | `sequence-6-reading-progress.png` | ✅ |
+| SD-7 Draft / scheduled publishing (C6) | `sequence-7-chapter-draft.png` | ✅ |
+| SD-8 Multi-level replies + likes (D6 v2) | `sequence-8-comment-like.png` | ✅ |
+| SD-9 Follow author + notifications (v2) | `sequence-9-follow-notify.png` | ✅ |
+| SD-10 Content report (F2 v2) | `sequence-10-report.png` | ✅ |
+| SD-11 Discussion board post / reply / like (v2 community) | `sequence-11-discussion.png` | ✅ |
+| SD-12 On-demand comment translation (v2 community) | `sequence-12-translate.png` | ✅ |
 
-## 如何預覽
+## How to Preview
 
-1. 開 <https://mermaid.live>，貼上任一個 `mermaid` 區塊。
-2. 或安裝 VS Code 擴充 **Markdown Preview Mermaid Support** 直接預覽此檔。
+1. Open <https://mermaid.live> and paste any `mermaid` block.
+2. Or install the VS Code extension **Markdown Preview Mermaid Support** to preview this file directly.
 
-> **向量版本**：每張 sequence 圖在 PNG 旁同時提供同名 `.svg`（如 `sequence-1-favorite.svg`），向量格式放大／列印不失真；PNG 保留作為預覽縮圖。SVG 由 `mmdc -i … -o <name>.svg` 產生。
+> **Vector version**: Each sequence diagram also provides a `.svg` with the same name next to its PNG (e.g. `sequence-1-favorite.svg`); the vector format stays sharp when enlarged / printed. The PNG is retained as a preview thumbnail. SVG is generated with `mmdc -i … -o <name>.svg`.
 
 ---
 
-# v2 擴充：閱讀 / 互動 / 管理
+# v2 Extensions: Reading / Interaction / Management
 
 > The following v2 extension flows cover features not in SD-1 to SD-5; SD-3/SD-4 also cover multi-level replies, likes, spoilers, and drafts/scheduled publishing.
 

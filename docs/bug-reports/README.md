@@ -43,7 +43,7 @@ Format per report: ID, title, severity, area, environment, preconditions, steps 
 - **Preconditions:** Fresh clone; `django.mo` absent (gitignored); GNU gettext `msgfmt` not installed.
 - **Steps:** Switch language to Traditional Chinese in the navbar.
 - **Expected:** UI strings and category labels show Chinese.
-- **Actual:** All text stays English; 4 i18n tests fail (`'Fantasy' != '奇幻'`).
+- **Actual:** All text stays English; 4 i18n tests fail (`'Fantasy' does not equal the expected Chinese label`).
 - **Root cause:** Translations are compiled into `django.mo`, which is not committed; `manage.py compilemessages` requires the external `msgfmt` binary, absent on this machine.
 - **Fix:** Added `src/tools/compile_po.py` (stdlib `.po→.mo` compiler) and documented `compilemessages` in the runbook; also the CI workflow compiles the catalogue.
 - **Verification:** `python -m tools.compile_po locale/zh_Hant/LC_MESSAGES/django.po`; the 4 i18n tests pass.

@@ -1,41 +1,41 @@
 # Use Case Diagram
 
-> Web Novel Platform — 使用案例
-> 對應需求清單見 [`../../agent.md`](../../agent.md)；類別設計見 [`02-class-diagram.md`](02-class-diagram.md)。
+> Web Novel Platform — use cases
+> See [`../../agent.md`](../../agent.md) for the matching requirements list and [`02-class-diagram.md`](02-class-diagram.md) for the class design.
 
-## 圖例
+## Legend
 
-| 符號 | 意義 |
+| Symbol | Meaning |
 |---|---|
-| 圓角框（stadium） | 使用案例（Use Case） |
-| 方括號節點 | 參與者（Actor） |
-| `-->` | 參與者與用例的關聯 |
-| `-.->\|<<include>>\|` | 必然包含的子用例 |
-| `-.->\|<<extend>>\|` | 選擇性延伸（可選功能） |
-| 虛線框（subgraph） | 系統邊界 |
+| Rounded box (stadium) | Use Case |
+| Bracket node | Actor |
+| `-->` | Association between an actor and a use case |
+| `-.->\|<<include>>\|` | Mandatory included sub-use-case |
+| `-.->\|<<extend>>\|` | Optional extension (an optional feature) |
+| Dashed box (subgraph) | System boundary |
 
-## 說明
+## Notes
 
-Mermaid **沒有原生 `useCaseDiagram` 語法**，因此以 `flowchart` 的 stadium 節點（`([文字])`）模擬 UML 用例圖。這不是標準 UML 語法，但視覺效果接近。
+Mermaid has **no native `useCaseDiagram` syntax**, so this UML use case diagram is simulated with `flowchart` stadium nodes (`([text])`). This is not standard UML syntax, but the visual result is close.
 
-> **為何圖中全部使用英文？**
-> Mermaid CLI 輸出 PNG 時若環境缺少中文字型，中文會變成方塊（mermaid.live 網頁版通常正常）。
-> 為確保在任何環境都能正確顯示，`mermaid` 區塊一律使用英文；中文對照請見下方「用例說明」表格。
+> **Why is the diagram entirely in English?**
+> When Mermaid CLI renders PNGs on a machine without CJK fonts, Chinese text turns into boxes (mermaid.live in a browser is usually fine).
+> To make sure the diagram renders correctly everywhere, the `mermaid` blocks are always in English; see the "Use case descriptions" tables below for the detailed explanations.
 
-若報告需要嚴格 UML（橢圓用例 + 火柴人），可依本圖結構用 draw.io 重畫。
+If the report needs strict UML (oval use cases + stick figures), the same structure can be redrawn in draw.io.
 
 ---
 
-## 參與者
+## Actors
 
-| 參與者 | 說明 | 需求 |
+| Actor | Description | Requirements |
 |---|---|---|
-| **Guest** | 未登入使用者 | — |
-| **User** | 所有已登入使用者（**人人皆可創作**） | A1、A2 |
-| **Admin** | `is_staff` / `is_superuser` | F1、F2 |
+| **Guest** | Not logged in | — |
+| **User** | Every logged-in user (**everyone can create**) | A1, A2 |
+| **Admin** | `is_staff` / `is_superuser` | F1, F2 |
 
-> 本專案**不區分 reader / author**：任何已登入用戶都能發布作品（與 Pixiv / AO3 一致）。
-> Admin 亦為 User，具備 User 的全部能力。
+> This project makes **no reader / author distinction**: any logged-in user can publish novels (same as Pixiv / AO3).
+> Admin is also a User and has all of User's abilities.
 
 ---
 
@@ -44,12 +44,12 @@ Mermaid **沒有原生 `useCaseDiagram` 語法**，因此以 `flowchart` 的 sta
 ```mermaid
 flowchart LR
 
-    %% ================= 參與者 =================
+    %% ================= Actors =================
     Guest["Guest"]
     User["User"]
     Admin["Admin"]
 
-    %% ================= 系統邊界 =================
+    %% ================= System boundary =================
     subgraph SYS["Web Novel Platform"]
         direction TB
 
@@ -192,264 +192,264 @@ flowchart LR
 
 ---
 
-## 用例說明
+## Use case descriptions
 
-### 1. 閱讀（Reading，無需登入）
+### 1. Reading (no login required)
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Browse Novels | 瀏覽作品列表（首頁、分頁）— **Search / Filter 是其變體** | B1、B2 | `Novel` |
-| Search Novels | 以書名／作者名搜尋（generalizes `Browse Novels`） | B3 | `Novel` |
-| Filter by Category | 依分類篩選（generalizes `Browse Novels`） | B4 | `Novel`、`Category` |
-| View Novel Detail | 封面、簡介、狀態、章節列表、收藏數、平均評分 | B5、B6 | `Novel`、`Chapter`、`Favorite`、`Rating` |
-| Read Chapter | 閱讀正文，可上一章／下一章（章節目錄在章節頁內） | C1、C2、C3、C4 | `Chapter` |
-| View Author Page | 某作者所有已發布作品 | B7 | `Novel` |
+| Browse Novels | Browse the novel list (home page, pagination) — **Search / Filter are variants** | B1, B2 | `Novel` |
+| Search Novels | Search by title / author (generalizes `Browse Novels`) | B3 | `Novel` |
+| Filter by Category | Filter by category (generalizes `Browse Novels`) | B4 | `Novel`, `Category` |
+| View Novel Detail | Cover, summary, status, chapter list, favorite count, average rating | B5, B6 | `Novel`, `Chapter`, `Favorite`, `Rating` |
+| Read Chapter | Read the body; previous / next chapter (the table of contents lives on the chapter page) | C1, C2, C3, C4 | `Chapter` |
+| View Author Page | All published novels by one author | B7 | `Novel` |
 
-### 2. 帳號（Account）
+### 2. Account
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Register | 用戶名、Email、密碼 | A1 | `User`、`Profile` |
-| Login / Logout | Django 認證 | A2 | `User` |
-| View Profile | 暱稱、頭像、簡介 +「我的創作／我的收藏」分頁 | A3 | `Profile`、`Novel`、`Favorite` |
-| Edit Profile | 修改暱稱、頭像、簡介（從個人頁進入，`extend` `View Profile`） | A4 | `Profile` |
-| Change Password | Django `PasswordChangeForm`（從個人頁進入，`extend` `View Profile`） | A5 | `User` |
+| Register | Username, email, password | A1 | `User`, `Profile` |
+| Login / Logout | Django authentication | A2 | `User` |
+| View Profile | Nickname, avatar, bio + "My Novels / My Favorites" tabs | A3 | `Profile`, `Novel`, `Favorite` |
+| Edit Profile | Change nickname, avatar, bio (reached from the profile page; `extend`s `View Profile`) | A4 | `Profile` |
+| Change Password | Django `PasswordChangeForm` (reached from the profile page; `extend`s `View Profile`) | A5 | `User` |
 
-### 3. 互動（Interaction，需登入）
+### 3. Interaction (login required)
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Favorite Novel | 收藏／取消收藏（不得重複） | D1 | `Favorite` |
-| View My Favorites | 個人主頁的收藏分頁 | D2 | `Favorite` |
-| Post Comment | 在章節下留言 | D3 | `Comment` |
-| Reply to Comment | 一層回覆（**generalizes** `Post Comment`：是帶 `parent` 的留言） | D6 | `Comment` |
-| Delete Own Comment | 本人或 admin 可刪（獨立用例，與「發表」無延伸關係） | D4 | `Comment`、`PermissionStrategy` |
-| Rate Novel 1-5 | 每人每作品一筆，可修改 | D7 | `Rating` |
+| Favorite Novel | Add / remove from favorites (no duplicates) | D1 | `Favorite` |
+| View My Favorites | The favorites tab on the profile page | D2 | `Favorite` |
+| Post Comment | Post a comment under a chapter | D3 | `Comment` |
+| Reply to Comment | Multi-level reply (**generalizes** `Post Comment`: it is a comment with a `parent`) | D6 | `Comment` |
+| Delete Own Comment | The author or an admin can delete (a separate use case, with no extension relationship to posting) | D4 | `Comment`, `PermissionStrategy` |
+| Rate Novel 1-5 | One rating per user per novel; can be changed | D7 | `Rating` |
+| Translate Content | On-demand translation of a comment / discussion into the current UI language (`<<extend>>` `Post Comment`, no login) | v2 community | `TranslationService` |
 
-### 4. 創作（Creation，需登入）
+### 4. Creation (login required)
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Manage My Novels | 列出自己的作品與狀態 | E1 | `Novel` |
-| Create Novel | 標題、封面、簡介、分類、狀態（對應 SD-2：`author = request.user`、`is_published=False`） | E2 | `Novel` |
-| Edit Novel | 修改作品資訊 | E3 | `Novel`、`PermissionStrategy` |
-| Delete Novel | 連帶刪除章節與留言 | E4 | `NovelService` |
-| Manage Chapters | 在自己作品下新增／編輯／刪除／排序章節（對應 SD-3：先驗作品歸屬） | E5、E6 | `Chapter`、`NovelService`、`PermissionStrategy` |
-| Publish Novel | 設定作品曝光（`is_published=True`，經 `NovelService.publish()`），不要求有章節 | E7 | `Novel`、`NovelService`、`PermissionStrategy` |
+| Manage My Novels | List your own novels and their status | E1 | `Novel` |
+| Create Novel | Title, cover, summary, category, status (see SD-2: `author = request.user`, `is_published=False`) | E2 | `Novel` |
+| Edit Novel | Change novel information | E3 | `Novel`, `PermissionStrategy` |
+| Delete Novel | Also deletes the chapters and comments | E4 | `NovelService` |
+| Manage Chapters | Add / edit / delete / reorder chapters under your own novel (see SD-3: check ownership first) | E5, E6 | `Chapter`, `NovelService`, `PermissionStrategy` |
+| Publish Novel | Make the novel visible (`is_published=True` through `NovelService.publish()`); no chapter required | E7 | `Novel`, `NovelService`, `PermissionStrategy` |
 
-### 5. 管理（Administration）
+### 5. Administration
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Enter Admin Panel | `is_staff` 才可進入 Django Admin | F1 | `User` |
-| Takedown Content | **作品**：`is_published=False`；**章節／留言**：`is_active=False` | F2 | `Novel`、`Chapter`、`Comment` |
+| Enter Admin Panel | Only `is_staff` users can enter Django Admin | F1 | `User` |
+| Takedown Content | **Novels**: `is_published=False`; **chapters / comments**: `is_active=False` | F2 | `Novel`, `Chapter`, `Comment` |
 
-> Takedown 只能在 Admin Panel 內觸發（實作就是 Django Admin 的 action），因此圖上以 `<<extend>>` 依附 `Enter Admin Panel`，Admin 不直接連到它。
+> Takedown can only be triggered inside the Admin Panel (it is implemented as a Django Admin action), so the diagram attaches it to `Enter Admin Panel` with `<<extend>>`; Admin does not connect to it directly.
 
-### 6. 討論版（Discussion Board，瀏覽免登入、互動需登入）
+### 6. Discussion Board (browsing without login, interaction requires login)
 
-| 用例（圖上英文） | 中文說明 | 對應需求 | 涉及類別 |
+| Use case (English on the diagram) | Description | Requirements | Classes involved |
 |---|---|---|---|
-| Browse Discussions | 全站討論列表，可依作品篩選 | v2 社群 | `Discussion` |
-| Post Discussion | 發表討論，可指定作品與章節 | v2 社群 | `Discussion`、`DiscussionForm` |
-| Reply to Discussion | 多層回覆（**generalizes** `Post Discussion`：是帶 `parent` 的回覆） | v2 社群 | `DiscussionReply` |
-| Like Discussion | 對貼文按讚（切換） | v2 社群 | `Discussion`、`DiscussionReply` |
-| Report Discussion | 檢舉違規貼文 | F2 | `Report` |
-| Translate Content | 將留言／討論即時翻譯成目前介面語言（`<<extend>>` `Post Comment`，免登入） | v2 社群 | `TranslationService` |
+| Browse Discussions | Site-wide discussion list, filterable by novel | v2 community | `Discussion` |
+| Post Discussion | Create a discussion, optionally pinned to a novel and chapter | v2 community | `Discussion`, `DiscussionForm` |
+| Reply to Discussion | Multi-level reply (**generalizes** `Post Discussion`: it is a reply with a `parent`) | v2 community | `DiscussionReply` |
+| Like Discussion | Toggle a like on a post | v2 community | `Discussion`, `DiscussionReply` |
+| Report Discussion | Report a post that breaks the rules | F2 | `Report` |
 
-> **翻譯為何是 `<<extend>>` 而非獨立連線**：翻譯是讀者在「已經看到留言／貼文」後才可能選用的附加動作，沒有它也不影響閱讀，因此依附在 `Post Comment` 上以 extend 表示；實作為 `POST /comments/<pk>/translate/` 回傳 JSON，免登入（內容本身已公開）。
+> **Why translation is `<<extend>>` rather than its own association**: translation is an extra action a reader may choose *after* they have already seen a comment / post; reading works without it, so it extends `Post Comment`. It is implemented as `POST /comments/<pk>/translate/` returning JSON, with no login required (the content is already public).
 
-### 系統（System）
+### System
 
-| 用例 | 說明 | 對應需求 |
+| Use case | Description | Requirements |
 |---|---|---|
-| 切換語言（中／英） | 導覽列下拉選單，Django i18n + gettext | G1 |
+| Switch language (English / Traditional Chinese / Japanese / Russian) | Navbar drop-down; Django i18n + gettext | G1 |
 
-> 語言切換在圖中未畫成獨立用例，因為它屬於全域 UI 行為，在每個頁面都可用；實作上是模板中的 `{% url 'set_language' %}` 表單。
+> Language switching is not drawn as a separate use case because it is global UI behaviour available on every page; it is implemented as the `{% url 'set_language' %}` form in the template.
 
 ---
 
-## 關係說明（為什麼這樣連）
+## Relationship notes (why the diagram connects as it does)
 
-### Generalization（泛化）：是一種（is-a）
+### Generalization (is-a)
 
-| 子用例 | 父用例 | 理由 |
+| Child use case | Parent use case | Reason |
 |---|---|---|
-| `Reply to Comment` | `Post Comment` | 回覆**就是**一則帶 `parent` 的留言，是留言的一種 |
-| `Reply to Discussion` | `Post Discussion` | 回覆**就是**一則帶 `parent` 的討論回覆，是討論的一種 |
-| `Filter by Category` | `Browse Novels` | 帶分類條件的瀏覽，是瀏覽的一種方式 |
-| `Search Novels` | `Browse Novels` | 帶關鍵字條件的瀏覽，是瀏覽的一種方式 |
+| `Reply to Comment` | `Post Comment` | A reply **is** a comment with a `parent`; it is a kind of comment |
+| `Reply to Discussion` | `Post Discussion` | A reply **is** a discussion reply with a `parent`; it is a kind of discussion post |
+| `Filter by Category` | `Browse Novels` | Browsing with a category condition is one way of browsing |
+| `Search Novels` | `Browse Novels` | Browsing with a keyword condition is one way of browsing |
 
-> **為什麼不用 `<<extend>>`**：篩選／搜尋不是「先瀏覽、再附加」的額外步驟，而是**瀏覽本身的一種形式**。extend 會暗示「使用者在瀏覽流程中選擇附加篩選」，與實際操作不符。
+> **Why not `<<extend>>`**: filtering / searching are not extra steps added *after* browsing; they are **a form of browsing itself**. Extend would imply "the user chooses to add a filter during the browsing flow", which does not match actual use.
 >
-> **為什麼 `Reply` 不用 `<<include>>`**：include 表示「必然執行的子步驟」。但回覆**不會先發一則普通留言、再發回覆**——回覆本身就是那則留言。所以 `Reply` 是 `Post Comment` 的**變體**（is-a），不是它的子步驟。原本誤用 include 的理由（「共用建立流程」）只說明程式碼可重用，不是 UML 的 include。
+> **Why `Reply` does not use `<<include>>`**: include means "a sub-step that always runs". But a reply **does not first post an ordinary comment and then a reply** — the reply *is* that comment. So `Reply` is a **variant** (is-a) of `Post Comment`, not its sub-step. The earlier misuse of include ("they share a create flow") only meant that the code can be reused, not a UML include.
 
-### `<<include>>`：必然發生的子行為
+### `<<include>>`: mandatory sub-behaviour
 
-| 基礎用例 | 包含 | 理由 |
+| Base use case | Includes | Reason |
 |---|---|---|
-| `Publish` / `Edit` / `Delete` / `Manage Chapters` | `Manage My Novels` | 都要先在自己作品清單選定作品 |
-| `Favorite` / `Post Comment` / `Rate` / `Create Novel` / `Enter Admin Panel` | `Login` | 前置條件（見下方說明） |
-| `Post Discussion` / `Reply to Discussion` | `Browse Discussions` | 討論操作都在討論版情境中進行 |
-| `Post Discussion` / `Reply to Discussion` / `Like Discussion` / `Report Discussion` | `Login` | 前置條件（需登入才能發文／回覆／按讚／檢舉） |
+| `Publish` / `Edit` / `Delete` / `Manage Chapters` | `Manage My Novels` | You must first pick the novel from your own list |
+| `Favorite` / `Post Comment` / `Rate` / `Create Novel` / `Enter Admin Panel` | `Login` | Precondition (see the note below) |
+| `Post Discussion` / `Reply to Discussion` | `Browse Discussions` | Discussion actions all happen in the discussion board context |
+| `Post Discussion` / `Reply to Discussion` / `Like Discussion` / `Report Discussion` | `Login` | Precondition (you must be logged in to post / reply / like / report) |
 
-> ※ 圖上共 **9 條** `<<include>>` 連線：4 條指向 `Manage My Novels`、5 條指向 `Login`（`Favorite`、`Post Comment`、`Rate`、`Create Novel`、`Enter Admin Panel`）。
+> ※ The diagram has **9** `<<include>>` edges: 4 point to `Manage My Novels` and 5 point to `Login` (`Favorite`, `Post Comment`, `Rate`, `Create Novel`, `Enter Admin Panel`).
 >
-> **`Manage My Novels` 不畫 `include Login`**：若畫了，`Edit / Delete / Manage Chapters / Publish` 會透過 `MyNovels` 間接 include `Login`，形成 `Edit → MyNovels → Login` 的 include 循環，而 UML 明確禁止 include 循環。「需登入」對這些用例一律視為 **precondition**。
+> **`Manage My Novels` does not draw `include Login`**: if it did, `Edit / Delete / Manage Chapters / Publish` would indirectly include `Login` through `MyNovels`, forming an `Edit → MyNovels → Login` include cycle, which UML explicitly forbids. "Requires login" is treated as a **precondition** for all of these.
 
-### `<<extend>>`：可選的附加行為
+### `<<extend>>`: optional additional behaviour
 
-| 延伸用例 | 基礎用例 | 理由 |
+| Extending use case | Base use case | Reason |
 |---|---|---|
-| `Edit Profile` | `View Profile` | 從個人頁點「編輯」才會進入；不點也能單純查看 |
-| `Change Password` | `View Profile` | 從個人頁設置區進入；不點也能單純查看 |
-| `Takedown Content` | `Enter Admin Panel` | 進入後台是基本行為；下架違規內容是**可選的額外操作** |
+| `Edit Profile` | `View Profile` | Only reached by pressing "Edit" on the profile page; viewing alone does not need it |
+| `Change Password` | `View Profile` | Reached from the settings area of the profile page; viewing alone does not need it |
+| `Takedown Content` | `Enter Admin Panel` | Entering the admin panel is the base behaviour; taking content down is an **optional extra action** |
 
-> **`Edit Profile` / `Change Password` 用 extend 的說明**：兩者目標雖與「查看」不同，但在**使用流程**上確實是從個人主頁延伸出去的可選操作（使用者在個人頁決定是否要改資料或改密碼）。這是本專案對 extend 的實務用法，標準 UML 嚴格派可能主張應獨立連 `User`，此處已在「已知的簡化」說明。
+> **About using extend for `Edit Profile` / `Change Password`**: although their goals differ from "viewing", in the **usage flow** they are optional actions that branch off from the profile page (the user decides on that page whether to change details or password). This is the project's practical use of extend; a strict UML purist might argue they should connect directly to `User`, which is noted under "Known simplifications".
 
-### ⚠️ 已知的簡化（報告請照此說明）
+### ⚠️ Known simplifications (state this in the report)
 
-1. **`Login` 以 `<<include>>` 表示**：嚴格 UML 應把「已登入」寫成用例的 **precondition**，或讓 `User` 泛化 `Guest`。本圖僅畫 5 條 `--> Login`（`Favorite`、`Post Comment`、`Rate`、`Create Novel`、`Enter Admin Panel`）；其餘需登入的用例（`View My Favorites`、`Reply`、`Delete Comment`、`Edit/Delete Novel`、`Manage Chapters`、`Publish`、`Manage My Novels`）一律視為同樣的 precondition，不重複畫線（也避免 include 循環）。
-2. **沒有畫 actor generalization**：`Admin` 亦具備 `User` 的全部能力，圖上省略其連線，以免數十條線交叉。
-3. **純導航關係不畫線**：`View Novel Detail → View Author Page` 只是頁面超連結，不是 `<<include>>`（看詳情不必然開作者頁），因此改由參與者直接連到 `View Author Page`。
-4. **generalization 用虛線箭頭 `-.->|generalizes|`**：Mermaid `flowchart` 不支援 UML 的空心三角箭頭（`--|>`），以虛線箭頭妥協表示；語義方向為「子用例 → 父用例」。
-5. **章節目錄併入 `Read Chapter`**：章節目錄屬於閱讀頁面的一部分（側欄目錄 + 上一章/下一章），不另立用例，C3 由 `Read Chapter` 涵蓋。
-6. **`Edit Profile` / `Change Password` 用 extend 的說明**：兩者從個人頁發起，使用者停留在「我的帳號」情境，操作完成後回到查看頁，因此以 `extend` 表示「入口延伸」。嚴格 UML 可主張目標不同（查看 vs 修改），此處屬實務用法。
-7. **`Takedown Content` 沒有參與者連線**：由 Admin 在 Admin Panel 內觸發，透過 `extend` 關係可達，語義正確。
+1. **`Login` is shown as `<<include>>`**: strict UML would make "logged in" a **precondition** of each use case, or make `User` generalize `Guest`. This diagram only draws 5 `--> Login` edges (`Favorite`, `Post Comment`, `Rate`, `Create Novel`, `Enter Admin Panel`); every other login-required use case (`View My Favorites`, `Reply`, `Delete Comment`, `Edit/Delete Novel`, `Manage Chapters`, `Publish`, `Manage My Novels`) is treated as the same precondition, so the edge is not drawn again (which also avoids include cycles).
+2. **No actor generalization**: `Admin` also has all of `User`'s abilities; its connections are omitted from the diagram to avoid dozens of crossing lines.
+3. **Pure navigation links are not drawn**: `View Novel Detail → View Author Page` is only a hyperlink, not an `<<include>>` (viewing the detail does not necessarily open the author page), so the actor connects to `View Author Page` directly.
+4. **Generalization uses the dashed arrow `-.->|generalizes|`**: Mermaid `flowchart` has no UML hollow-triangle arrowhead (`--|>`), so a dashed arrow is the compromise; semantically the direction is "child → parent".
+5. **The chapter list is merged into `Read Chapter`**: the table of contents is part of the reading page (sidebar contents + previous/next chapter), so it is not a separate use case; C3 is covered by `Read Chapter`.
+6. **About using extend for `Edit Profile` / `Change Password`**: both start from the profile page, the user stays in the "my account" context and returns to the view page afterwards, so `extend` expresses "entry point extension". Strict UML could argue the goals differ (viewing vs. editing); this is a practical usage.
+7. **`Takedown Content` has no actor edge**: Admin triggers it inside the Admin Panel and it is reachable through the `extend` relationship, which is semantically correct.
 
-> **⚠️ 已修正的錯誤（保留記錄供報告參考）**
+> **⚠️ Corrections made (kept for the report)**
 >
-> | 原本 | 問題 | 修正 |
+> | Before | Problem | Fix |
 > |---|---|---|
-> | `Reply Comment --extend--> Post Comment` | 回覆不是「可選附加步驟」，而是留言的子類型 | 改 `<<include>>`（**後再改為 generalization**） |
-> | `Reply Comment --include--> Post Comment` | include 表示「必然執行的子步驟」，但回覆本身就是那則留言，不是先發留言再回覆 | **改 `generalizes`**（is-a） |
-> | `Delete Comment --extend--> Post Comment` | 刪除與發表目標相反，毫無延伸關係 | 改為獨立用例 |
-> | `Publish Novel --extend--> Edit Novel` | 發布 ≠ 編輯 | 各自 `<<include>>` `Manage My Novels` |
-> | `Edit/Delete/ManageChapters --extend--> My Novels` | 「管理作品」底下的操作不是附加行為 | 改 `<<include>>` |
-> | `View Novel Detail --include--> View Author Page` | 看詳情不會**必然**開作者頁，只是連結 | 刪除，改由 Guest 直連 |
-> | 章節目錄曾獨立為用例 | 章節頁已含目錄，獨立畫出會造成孤島節點 | 刪除該節點，C3 併入 `Read Chapter` |
-> | `Admin --> Takedown` **且** `Takedown --extend--> AdminPanel` | 同時「可主動發起」又「只能依附」矛盾 | 移除 `Admin --> Takedown` |
-> | `Read Chapter` 沒有參與者連線 | C4「免登入閱讀」看不出來 | 加 `Guest --> Read Chapter` |
-> | `Search Novels` / `Filter by Category` 與 `Browse Novels` 平行 | 兩者其實是瀏覽的變體，不是獨立用例 | 改 `generalizes` |
-> | `Edit Profile` / `Change Password` 只連 `User` | 實務上是從個人頁延伸的操作 | 改 `extend` `View Profile` |
+> | `Reply Comment --extend--> Post Comment` | A reply is not an "optional extra step"; it is a subtype of comment | Changed to `<<include>>` (**then changed again to generalization**) |
+> | `Reply Comment --include--> Post Comment` | Include means "a mandatory sub-step", but the reply *is* the comment, not post-then-reply | **Changed to `generalizes`** (is-a) |
+> | `Delete Comment --extend--> Post Comment` | Deleting has the opposite goal to posting; there is no extension relationship | Made a separate use case |
+> | `Publish Novel --extend--> Edit Novel` | Publishing ≠ editing | Each `<<include>>`s `Manage My Novels` |
+> | `Edit/Delete/ManageChapters --extend--> My Novels` | The operations under "manage novels" are not optional add-ons | Changed to `<<include>>` |
+> | `View Novel Detail --include--> View Author Page` | Viewing the detail does not **necessarily** open the author page; it is only a link | Removed; Guest connects directly instead |
+> | The chapter list was once a separate use case | The chapter page already contains the list; drawing it separately creates an isolated node | Removed the node; C3 merged into `Read Chapter` |
+> | `Admin --> Takedown` **and** `Takedown --extend--> AdminPanel` | Both "can be initiated" and "can only be attached" — contradictory | Removed `Admin --> Takedown` |
+> | `Read Chapter` had no actor edge | C4 "read without login" was invisible | Added `Guest --> Read Chapter` |
+> | `Search Novels` / `Filter by Category` parallel to `Browse Novels` | They are actually variants of browsing, not separate use cases | Changed to `generalizes` |
+> | `Edit Profile` / `Change Password` connected only to `User` | In practice they are operations branching off the profile page | Changed to `extend` `View Profile` |
 >
-> **關係判準總表**
+> **Relationship criteria summary**
 >
-> | 關係 | 判準 | 本圖用途 |
+> | Relationship | Criterion | Usage in this diagram |
 > |---|---|---|
-> | `generalization` | **是一種（is-a）** | Reply 是 Comment；Search/Filter 是 Browse |
-> | `<<include>>` | **必然執行的子步驟** | 創作前先選作品；登入前置條件 |
-> | `<<extend>>` | **可選的附加行為，不改變主用例目標** | Takedown（嚴格符合定義） |
-> | `<<extend>>`（實務用法） | 從同一頁面/情境延伸出的操作，完成後回到原頁 | Edit Profile、Change Password（見「已知的簡化」第 6 點） |
+> | `generalization` | **Is a kind of (is-a)** | Reply is a Comment; Search/Filter are Browse |
+> | `<<include>>` | **A mandatory sub-step** | Pick a novel before creating; login precondition |
+> | `<<extend>>` | **Optional additional behaviour that does not change the base goal** | Takedown (fits the definition strictly) |
+> | `<<extend>>` (practical use) | An operation branching from the same page/context that returns to the original page | Edit Profile, Change Password (see "Known simplifications" item 6) |
 
 ---
 
-## 對應的 Sequence Diagram
+## Matching sequence diagrams
 
-以下 5 個核心用例另有動態行為圖，見 [`04-sequence.md`](04-sequence.md)：
+Five of the core use cases also have dynamic behaviour diagrams, see [`04-sequence.md`](04-sequence.md):
 
-| 用例 | Sequence Diagram | 展示重點 |
+| Use case | Sequence diagram | What it shows |
 |---|---|---|
-| `Create Novel` | SD-2 | 輸入書名建新書、`author = request.user`、預設 `is_published=False` |
-| `Manage Chapters` | SD-3 | 先驗作品歸屬（`AuthorOrAdminStrategy`）→ `get_next_order()`、軟刪除不重排 `order` |
-| `Favorite Novel` | SD-1 | 收藏／取消收藏 toggle、登入前置、`unique_together` |
-| `Post Comment` / `Reply to Comment` | SD-4 | `CommentForm.clean()` 拒絕第二層以上回覆 |
-| `Delete Novel` | SD-5 | `PermissionStrategy` 三分支、硬刪除 CASCADE |
-| `Publish Novel` | SD-2 的「附帶動作：發布」段落 | 經 `NovelService.publish()`、需權限、不檢查章節數（流程僅 2 步，未獨立成圖） |
+| `Create Novel` | SD-2 | Enter a title to create a novel; `author = request.user`; `is_published=False` by default |
+| `Manage Chapters` | SD-3 | Check ownership first (`AuthorOrAdminStrategy`) → `get_next_order()`; soft delete without renumbering `order` |
+| `Favorite Novel` | SD-1 | Favorite / unfavorite toggle; login precondition; `unique_together` |
+| `Post Comment` / `Reply to Comment` | SD-4 | `CommentForm.clean()` accepts any reply depth (the parent must exist and be active) |
+| `Delete Novel` | SD-5 | `PermissionStrategy` three branches; hard delete with CASCADE |
+| `Publish Novel` | The "Follow-up: publish" section of SD-2 | Through `NovelService.publish()`; requires permission; does not check chapter count (a 2-step flow, not a separate diagram) |
 
-> **SD-2 → SD-3 的先後關係**：`Novel` 必須先存在，才能在其底下建立 `Chapter`（FK 相依）。因此 SD-3 的每個操作都先驗證「這本書是不是你的」。
+> **SD-2 → SD-3 ordering**: a `Novel` must exist before a `Chapter` can be created under it (FK dependency). Every operation in SD-3 therefore first verifies "is this your novel?".
 >
-> 其餘用例的流程可由這 5 張圖類推（例如 `Rate Novel` 與 `Favorite` 形狀相同：檢查是否已有評分，有則 `update`、無則 `create`；`Edit Novel` 與 SD-2 的存檔步驟相同，改用 `ModelForm` 的 `instance=` 參數）。
+> The remaining use cases can be inferred from these 5 diagrams (for example `Rate Novel` has the same shape as `Favorite`: check for an existing rating, then `update`, else `create`; `Edit Novel` is the same as the save step of SD-2, using the `ModelForm`'s `instance=` argument).
 
 ---
 
-## 需求覆蓋檢查
+## Requirements coverage check
 
-> 狀態欄分成「圖上有明確用例」與「依 agent.md 的優先級」，避免把 🔵／🟡 誤寫成必須。
+> The status column is split into "has an explicit use case on the diagram" and "priority per agent.md", so 🔵 / 🟡 are not mistakenly presented as must-haves.
 
-| 需求 | 優先 | 對應用例 | 圖上覆蓋 |
+| Requirement | Priority | Matching use case | Covered on the diagram |
 |---|---|---|---|
-| A1 註冊 | ✅ | Register | ✅ |
-| A2 登入／登出 | ✅ | Login、Logout | ✅ |
-| A3 個人主頁 | ✅ | View Profile | ✅ |
-| A4 編輯個人資料 | 🔵 | Edit Profile | ✅ |
-| A5 修改密碼 | 🔵 | Change Password | ✅ |
-| A6 權限規則 | ✅ | 各用例的 Login include + `PermissionStrategy`；admin 對他人的操作由 F1 Admin 涵蓋 | ✅ |
-| B1 首頁 | ✅ | Browse Novels | ✅ |
-| B2 作品列表 | ✅ | Browse Novels | ✅ |
-| B3 搜尋 | ✅ | Search Novels | ✅ |
-| B4 分類篩選 | ✅ | Filter by Category | ✅ |
-| B5 作品詳情頁 | ✅ | View Novel Detail | ✅ |
-| B6 排序 | 🔵 | Browse Novels（列表排序） | ✅ |
-| B7 作者主頁 | 🔵 | View Author Page | ✅ |
-| C1 章節閱讀 | ✅ | Read Chapter | ✅ |
-| C2 上一章／下一章 | ✅ | Read Chapter（含導航） | ✅ |
-| C3 章節目錄 | ✅ | Read Chapter（章節頁內含目錄） | ✅ |
-| C4 免登入閱讀 | ✅ | `Guest --> Read Chapter` | ✅ |
-| C5 閱讀進度 | ✅ | Read Chapter（記錄進度）＋ View Novel Detail（續讀） | ✅ |
-| D1 收藏／取消 | ✅ | Favorite Novel | ✅ |
-| D2 我的收藏 | ✅ | View My Favorites | ✅ |
-| D3 章節評論 | ✅ | Post Comment | ✅ |
-| D4 刪除評論 | ✅ | Delete Own Comment（admin 可刪他人由 Admin 涵蓋） | ✅ |
-| D5 評論分頁 | 🔵 | Post Comment（章節頁 Paginator，每頁 20） | ✅ |
-| D6 評論回覆 | 🔵 | Reply to Comment（generalizes Post Comment） | ✅ |
-| D7 作品評分 | 🔵 | Rate Novel 1-5 | ✅ |
-| E1 我的作品 | ✅ | Manage My Novels | ✅ |
-| E2 新建作品 | ✅ | Create Novel | ✅ |
-| E3 編輯作品 | ✅ | Edit Novel | ✅ |
-| E4 刪除作品 | ✅ | Delete Novel | ✅ |
-| E5 章節管理 | ✅ | Manage Chapters | ✅ |
-| E6 章節排序 | ✅ | Manage Chapters | ✅ |
-| E7 發布控制 | 🔵 | Publish Novel | ✅ |
-| E8 作品統計 | 🟡 | — | ⬜ 未納入（加分項） |
+| A1 Register | ✅ | Register | ✅ |
+| A2 Login / logout | ✅ | Login, Logout | ✅ |
+| A3 Profile page | ✅ | View Profile | ✅ |
+| A4 Edit profile | 🔵 | Edit Profile | ✅ |
+| A5 Change password | 🔵 | Change Password | ✅ |
+| A6 Permission rules | ✅ | Each use case's Login include + `PermissionStrategy`; admin operations on others' content are covered by F1 Admin | ✅ |
+| B1 Home page | ✅ | Browse Novels | ✅ |
+| B2 Novel list | ✅ | Browse Novels | ✅ |
+| B3 Search | ✅ | Search Novels | ✅ |
+| B4 Category filter | ✅ | Filter by Category | ✅ |
+| B5 Novel detail page | ✅ | View Novel Detail | ✅ |
+| B6 Sort | 🔵 | Browse Novels (list sorting) | ✅ |
+| B7 Author page | 🔵 | View Author Page | ✅ |
+| C1 Read chapter | ✅ | Read Chapter | ✅ |
+| C2 Previous / next chapter | ✅ | Read Chapter (including navigation) | ✅ |
+| C3 Table of contents | ✅ | Read Chapter (the chapter page contains the contents) | ✅ |
+| C4 Read without login | ✅ | `Guest --> Read Chapter` | ✅ |
+| C5 Reading progress | ✅ | Read Chapter (records progress) + View Novel Detail (resume) | ✅ |
+| D1 Favorite / unfavorite | ✅ | Favorite Novel | ✅ |
+| D2 My favorites | ✅ | View My Favorites | ✅ |
+| D3 Chapter comments | ✅ | Post Comment | ✅ |
+| D4 Delete comment | ✅ | Delete Own Comment (admin deleting others' covered by Admin) | ✅ |
+| D5 Comment pagination | 🔵 | Post Comment (Paginator on the chapter page, 20 per page) | ✅ |
+| D6 Comment replies | 🔵 | Reply to Comment (generalizes Post Comment) | ✅ |
+| D7 Novel rating | 🔵 | Rate Novel 1-5 | ✅ |
+| E1 My novels | ✅ | Manage My Novels | ✅ |
+| E2 Create novel | ✅ | Create Novel | ✅ |
+| E3 Edit novel | ✅ | Edit Novel | ✅ |
+| E4 Delete novel | ✅ | Delete Novel | ✅ |
+| E5 Manage chapters | ✅ | Manage Chapters | ✅ |
+| E6 Chapter order | ✅ | Manage Chapters | ✅ |
+| E7 Publish control | 🔵 | Publish Novel | ✅ |
+| E8 Novel statistics | 🟡 | — | ⬜ Not included (bonus) |
 | F1 Django Admin | ✅ | Enter Admin Panel | ✅ |
-| F2 內容下架 | 🟡 | Takedown Content | ✅ |
-| G1 UI 與 i18n | ✅ | 切換語言（全域） | ⚠️ 未畫成獨立用例 |
-| G3 表單驗證 | ✅ | 各用例的表格說明 | ⚠️ 非獨立用例 |
-| G4 自動化測試 | ✅ | — | ➖ 開發活動 |
-| G5 種子資料 | 🔵 | — | ➖ 開發活動 |
+| F2 Content takedown | 🟡 | Takedown Content | ✅ |
+| G1 UI and i18n | ✅ | Switch language (global) | ⚠️ Not drawn as a separate use case |
+| G3 Form validation | ✅ | The form notes of each use case | ⚠️ Not a separate use case |
+| G4 Automated tests | ✅ | — | ➖ Development activity |
+| G5 Seed data | 🔵 | — | ➖ Development activity |
 
 ---
 
-## Mermaid 的限制
+## Mermaid limitations
 
-1. **Mermaid 沒有 `useCaseDiagram` 原生語法** — 本圖以 `flowchart` 模擬，節點為 stadium 形狀。
-2. **參與者不是火柴人** — 以文字節點表示。
-3. **`<<include>>` / `<<extend>>` 以虛線箭頭標註** — 語意正確，但圖例樣式與標準 UML 不同。
-4. **PNG 輸出不含中文字型** — 若需中文圖，請用 mermaid.live 網頁版匯出，或安裝中文字型後重跑 mermaid-cli。
-5. 若報告要求標準 UML 用例圖，建議用 **draw.io**（模板：UML → Use Case）依本結構重畫。
-
----
-
-## 已驗證
-
-本段 Mermaid 語法已用 `@mermaid-js/mermaid-cli`（v12.2.0）實際渲染通過，可正常輸出 PNG。
-
-## 如何預覽
-
-1. 開 <https://mermaid.live>，貼上上面的 `mermaid` 區塊。
-2. 或安裝 VS Code 擴充 **Markdown Preview Mermaid Support** 直接預覽此檔。
-3. 匯出：mermaid.live → `Actions` → `Download PNG / SVG`。
-
-> **向量版本**：同目錄另提供 `use-case.svg`（向量，放大／列印不失真），`use-case.png` 保留作為預覽縮圖。SVG 由 `mmdc -i … -o use-case.svg` 產生。
+1. **Mermaid has no native `useCaseDiagram` syntax** — this diagram is simulated with `flowchart`, using stadium-shaped nodes.
+2. **Actors are not stick figures** — they are text nodes.
+3. **`<<include>>` / `<<extend>>` use dashed labelled arrows** — semantically correct, but the legend style differs from standard UML.
+4. **PNG output does not embed CJK fonts** — for a Chinese diagram, export from mermaid.live in a browser, or install CJK fonts and re-run mermaid-cli.
+5. If the report requires a standard UML use case diagram, redraw this structure with **draw.io** (template: UML → Use Case).
 
 ---
 
-## v2 擴充（補充）
+## Verified
 
-| 功能 | 實作方式 | 需求 |
+The Mermaid syntax in this section has been rendered with `@mermaid-js/mermaid-cli` (v12.2.0) and produces a valid PNG.
+
+## How to preview
+
+1. Open <https://mermaid.live> and paste the `mermaid` block above.
+2. Or install the VS Code extension **Markdown Preview Mermaid Support** to preview this file directly.
+3. Export: mermaid.live → `Actions` → `Download PNG / SVG`.
+
+> **Vector version**: the same directory also contains `use-case.svg` (vector; stays sharp when zoomed or printed); `use-case.png` is kept as a preview thumbnail. The SVG is produced with `mmdc -i … -o use-case.svg`.
+
+---
+
+## v2 extensions (supplementary)
+
+| Feature | Implementation | Requirement |
 |---|---|---|
-| 閱讀進度 | `ReadingProgress`（每用戶每作品一筆），詳情頁「Continue reading」 | C5 |
-| 排行榜 / 最近更新 | `/rankings/`（最熱/最多瀏覽/最高評分/最多討論/最新）、`/recent/` | — |
-| 標籤、狀態、字數篩選 | `Tag` M2M + `novel_list` 篩選參數 | — |
-| 卷階層 | `Volume` model + 建立端點 | C4 |
-| 章節草稿 / 定時發布 | `is_draft` / `scheduled_at`（讀取時判斷） | C6 |
-| 章節目錄頁 | `/novels/<pk>/toc/`（依卷分組、錨點） | — |
-| 寫作大綱 | `OutlineItem` + 大綱端點 | — |
-| 多層留言 / 讚 / 劇透 | `likes` M2M、`is_spoiler`、`parent` 不限層數 | — |
-| 追蹤作者 | `Follow` | — |
-| 通知 | `Notification`（資料庫輪詢、非即時推送） | — |
-| Email 驗證 | `Profile.email_verified` | — |
-| 密碼重設 | Django `PasswordResetView` | — |
-| 違規檢舉 | `Report`；admin 於後台處理 | F2 |
-| 只讀 JSON API | `/api/novels/`、`/api/novels/<pk>/`（列表） | — |
+| Reading progress | `ReadingProgress` (one row per user per novel); "Continue reading" on the detail page | C5 |
+| Rankings / recent updates | `/rankings/` (most popular / most viewed / top rated / most discussed / newest), `/recent/` | — |
+| Tag, status, word-count filters | `Tag` M2M + `novel_list` filter parameters | — |
+| Volume hierarchy | `Volume` model + create endpoint | C4 |
+| Chapter drafts / scheduled publishing | `is_draft` / `scheduled_at` (evaluated at read time) | C6 |
+| Table-of-contents page | `/novels/<pk>/toc/` (grouped by volume, anchor links) | — |
+| Writing outline | `OutlineItem` + outline endpoint | — |
+| Multi-level comments / likes / spoilers | `likes` M2M, `is_spoiler`, `parent` with unlimited depth | — |
+| Follow authors | `Follow` | — |
+| Notifications | `Notification` (database-polled, not pushed in real time; replies create one automatically) | — |
+| Email verification | `Profile.email_verified` | — |
+| Password reset | Django `PasswordResetView` | — |
+| Content reports | `Report`; admin handles them in the admin panel | F2 |
+| Read-only JSON API | `/api/novels/`, `/api/novels/<pk>/` (list) | — |

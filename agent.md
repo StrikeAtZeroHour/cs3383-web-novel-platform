@@ -1,297 +1,298 @@
 # Web Novel Platform
 
-讀者與創作者雙端 Web 小說平台。讀者可瀏覽、閱讀、收藏、評論；創作者可發布作品、管理章節。
+A two-sided web novel platform for readers and creators. Readers can browse, read, favorite and comment; creators can publish novels and manage chapters.
 
-#
-任務：使用ai agent 完成此項目
+# Task: build this project with an AI agent
 
-專案性質：prototype（以快速可運作、易於測試與撰寫報告為目標）
+Project nature: prototype (goal is something that runs quickly, is easy to test, and is easy to write a report about).
 
-## 技术栈（方案 B：Django + SQLite）
+## Tech stack (Option B: Django + SQLite)
 
-- 前端：Django Templates + Bootstrap 5（CDN，無 build step）
-- 后端：Python + Django 5.x
-- 数据库：SQLite（`db.sqlite3`，零設定）
-- 認證：Django 內建 `django.contrib.auth`（所有登入用戶皆可創作，不區分 reader / author）
-- 國際化：Django i18n + gettext（中英雙語，導覽列語言下拉選單）
-- 圖片上傳：Django `ImageField` + `MEDIA_ROOT`（本地儲存封面圖）
-- 測試：Django 內建 `TestCase`（`python manage.py test`）
-- 管理後台：Django Admin（可客製）
-- AI Agent：opencode + DeepSeek API
+- Frontend: Django Templates + Bootstrap 5 (CDN, no build step)
+- Backend: Python + Django 5.x
+- Database: SQLite (`db.sqlite3`, zero configuration)
+- Authentication: Django's built-in `django.contrib.auth` (every logged-in user can create; no reader / author split)
+- Internationalisation: Django i18n + gettext (four UI languages, language drop-down in the navbar)
+- Image upload: Django `ImageField` + `MEDIA_ROOT` (cover images stored locally)
+- Testing: Django's built-in `TestCase` (`python manage.py test`)
+- Admin: Django Admin (customisable)
+- AI Agent: opencode + DeepSeek API
 
-### 選型理由
+### Why this stack
 
-- 內建 ORM、認證、Admin、測試框架、i18n，幾乎不用自己造輪子
-- 只需一套語言（Python），開發與測試成本低
-- 50+ 測試案例可直接用 Django TestCase 撰寫，容易達標
-- ORM Model 可直接對應 UML class diagram 與 ER diagram
+- Built-in ORM, auth, Admin, test framework and i18n mean almost nothing has to be written from scratch.
+- Only one language (Python), so development and testing cost little.
+- 50+ test cases can be written directly with Django `TestCase`, making the target easy to hit.
+- ORM models map one-to-one onto the UML class diagram and the ER diagram.
 
-## 權限模型
+## Permission model
 
-- **訪客**（未登入）：瀏覽、搜尋、閱讀章節
-- **已登入用戶**：以上 + 發布作品、管理自己的作品、收藏、評論（只能修改/刪除自己的內容）
-- **admin**（Django 內建 `is_staff` / `is_superuser`）：透過 Django Admin 管理全部內容
+- **Guest** (not logged in): browse, search, read chapters
+- **Logged-in user**: everything above + publish novels, manage their own novels, favorite, comment (can only edit/delete their own content)
+- **admin** (Django's built-in `is_staff` / `is_superuser`): manage all content through Django Admin
 
-> 人人皆可創作（像 Pixiv / AO3），不設「作者申請」流程，不使用 role 欄位。
+> Everyone can create (like Pixiv / AO3). There is no "apply to become an author" flow and no `role` column.
 
-## 專案結構（實際）
+## Project structure (actual)
 
-程式碼全部在 `src/`（`manage.py`、`db.sqlite3` 也在其中），文件與虛擬環境在專案根目錄。
+All code is in `src/` (`manage.py` and `db.sqlite3` too); docs and the virtual environment live in the project root.
 
 ```
 project 2026/
 ├── src/
 │   ├── config/          # settings.py, urls.py, middleware.py
-│   ├── accounts/        # 個人主頁、個人資料
-│   ├── novels/          # Novel、Chapter、Category、seed_demo
-│   ├── interaction/     # Favorite、Comment、Rating
-│   ├── templates/       # 共用模板
-│   └── static/          # 自訂 CSS / JS
-├── locale/zh_Hant/      # i18n 翻譯檔（django.po / django.mo）
+│   ├── accounts/        # profile pages, user profile
+│   ├── novels/          # Novel, Chapter, Category, seed_demo
+│   ├── interaction/     # Favorite, Comment, Rating
+│   ├── templates/       # shared templates
+│   └── static/          # custom CSS / JS
+├── locale/zh_Hant/      # i18n catalogue (django.po / django.mo)
+├── locale/ja/           # i18n catalogue (Japanese)
+├── locale/ru/           # i18n catalogue (Russian)
 ├── docs/diagrams/       # UML / ER / Sequence / Use Case
-└── .venv/               # 虛擬環境（含 gettext 工具）
+└── .venv/               # virtual environment
 ```
 
-## 主要資料模型（實際，已含 v2 擴充）
+## Main data models (actual, including v2 extensions)
 
-- `User`（沿用 Django 內建，不需 role 欄位）
-- `Profile`（user OneToOne: nickname, avatar, bio, **email_verified**）
-- `Category`（name：只存英文標籤，顯示文字由 gettext `label` 提供）
-- `Tag`（name；Novel M2M `tags`）
-- `Volume`（novel FK, title, order）— 卷階層
-- `Novel`(title, author FK, cover, summary, category FK, status[ongoing/completed], is_published[預設 False], **tags M2M, view_count, word_count**, created_at, updated_at)
-- `Chapter`（novel FK, **volume FK(nullable)**, order, title, content, is_active, **is_draft, scheduled_at, view_count, word_count**, created_at, published_at；`save()` 自動計算字數）
-- `Favorite`（user + novel，unique together）
-- `Comment`（user, chapter FK, content, is_active, **is_spoiler, likes M2M(user)**, parent FK（**多層回覆**）, created_at）
-- `Rating`（user + novel，unique together，score 1–5）
-- `ReadingProgress`（user + novel unique，chapter FK, updated_at）— 閱讀進度
-- `Notification`（recipient, kind[reply/new_chapter], message, url, is_read, created_at）
-- `Follow`（follower + author，unique together）
-- `Report`（reporter, novel/comment nullable, reason, status[open/resolved/rejected], created_at）
-- `OutlineItem`（novel FK, title, body, order）— 寫作大綱
+- `User` (Django's built-in model, no `role` column needed)
+- `Profile` (one-to-one with user: nickname, avatar, bio, **email_verified**)
+- `Category` (name: stores the English label only; display text comes from the gettext `label`)
+- `Tag` (name; `Novel` M2M `tags`)
+- `Volume` (novel FK, title, order) — volume hierarchy
+- `Novel` (title, author FK, cover, summary, category FK, status[ongoing/completed], is_published[default False], **tags M2M, view_count, word_count**, created_at, updated_at)
+- `Chapter` (novel FK, **volume FK (nullable)**, order, title, content, is_active, **is_draft, scheduled_at, view_count, word_count**, created_at, published_at; `save()` computes the word count automatically)
+- `Favorite` (user + novel, unique together)
+- `Comment` (user, chapter FK, content, is_active, **is_spoiler, likes M2M(user)**, parent FK (**multi-level replies**), created_at)
+- `Rating` (user + novel, unique together, score 1–5)
+- `ReadingProgress` (user + novel unique, chapter FK, updated_at) — reading progress
+- `Notification` (recipient, kind[reply/new_chapter], message, url, is_read, created_at)
+- `Follow` (follower + author, unique together)
+- `Report` (reporter, novel/comment nullable, reason, status[open/resolved/rejected], created_at)
+- `OutlineItem` (novel FK, title, body, order) — writing outline
 
-### 刪除策略（統一說明）
+### Deletion strategy (single source of truth)
 
-| 對象 | 做法 | 說明 |
+| Target | Approach | Notes |
 |---|---|---|
-| 作品 | **硬刪除** | `NovelService.delete_novel()`，FK CASCADE 連帶章節、留言、收藏、評分 |
-| 章節 | **軟刪除** | `is_active=False`，保留 `order` 不重排 |
-| 留言 | **軟刪除** | `is_active=False`，不觸發 CASCADE |
-| 作品下架（admin） | `is_published=False` | `Novel` 沒有 `is_active`，用 `is_published` 控制曝光 |
-| 章節／留言下架（admin） | `is_active=False` | F2 |
+| Novel | **Hard delete** | `NovelService.delete_novel()`; FK CASCADE removes chapters, comments, favorites, ratings |
+| Chapter | **Soft delete** | `is_active=False`; `order` kept, no renumbering |
+| Comment | **Soft delete** | `is_active=False`; does not trigger CASCADE |
+| Novel takedown (admin) | `is_published=False` | `Novel` has no `is_active`; `is_published` controls visibility |
+| Chapter / comment takedown (admin) | `is_active=False` | F2 |
 
-> `on_delete=CASCADE` 只在真正呼叫 `obj.delete()` 時生效；日常「刪除」操作一律走軟刪除。
+> `on_delete=CASCADE` only fires when `obj.delete()` is actually called; everyday "delete" operations always use soft delete.
 
-## 專案範圍（Scope）
+## Project scope
 
-### 目標（In Scope）
+### In scope
 
-本專案是 **CS3383 課程專案**，定位為**可運作的 prototype**，目標是展示完整的軟體工程流程（需求 → 分析設計 → 實作 → 測試 → 缺陷管理），而非上線營運的產品。
+This is a **CS3383 course project** positioned as a **working prototype**. The goal is to demonstrate a complete software-engineering process (requirements → analysis & design → implementation → testing → defect management), not a production service.
 
-| 面向 | 本專案涵蓋 |
+| Area | What this project covers |
 |---|---|
-| **使用者** | 訪客、已登入用戶、admin 三種身分；**人人皆可創作**，無作者申請流程 |
-| **內容** | 單一平台內的長篇小說（文字），含封面圖；分類由 admin 預先建立 |
-| **閱讀** | 瀏覽、搜尋、分類／標籤／狀態／字數篩選、排序、排行榜、最近更新、閱讀章節、上一章／下一章、章節目錄頁、**閱讀進度續讀**、瀏覽數統計 |
-| **互動** | 收藏、章節留言（含**多層回覆、按讚、劇透標記**）、作品評分（1–5 星）、**追蹤作者、通知、違規檢舉** |
-| **創作** | 新增／編輯／刪除作品、章節增刪改與排序、發布控制、**卷階層、章節草稿、定時發布、字數統計、作者儀表板、寫作大綱** |
-| **管理** | Django Admin 管理全部資料、下架違規內容、**檢舉佇列** |
-| **語系** | 中英雙語（Django i18n），介面文字翻譯，使用者內容不翻譯 |
-| **整合** | **只讀 JSON API**（`/api/novels/`）、CI（GitHub Actions）、env 化設定、lockfile |
-| **品質** | 自動化測試 **187 個、100% 覆蓋率**、Bug Report > 10 份 |
+| **Users** | Three identities: guest, logged-in user, admin; **everyone can create**, no author-application flow |
+| **Content** | Long-form text novels on one platform, with cover images; categories created in advance by admin |
+| **Reading** | Browse, search, filter by category / tag / status / word count, sort, rankings, recent updates, read chapters, previous / next chapter, table-of-contents page, **resume reading progress**, view counts |
+| **Interaction** | Favorites, chapter comments (**multi-level replies, likes, spoiler flags**), novel ratings (1–5 stars), **follow authors, notifications, content reports** |
+| **Creation** | Create / edit / delete novels, add / edit / delete / reorder chapters, publish control, **volume hierarchy, chapter drafts, scheduled publishing, word counts, author dashboard, writing outline** |
+| **Administration** | Manage all data through Django Admin, take down offending content, **report queue** |
+| **Languages** | English, Traditional Chinese, Japanese and Russian UI (Django i18n); interface text is translated, user content is not |
+| **Integration** | **Read-only JSON API** (`/api/novels/`), CI (GitHub Actions), environment-variable settings, lockfile |
+| **Quality** | Automated tests **265, 100% coverage**, Bug Reports > 10 |
 
-### v2 擴充（本次新增，原列於 Out of Scope 者已改為實作）
+### v2 extensions (new in this round; items formerly listed as out of scope are now implemented)
 
-| 功能 | 實作方式 |
+| Feature | Implementation |
 |---|---|
-| 閱讀進度（C5） | `ReadingProgress`（每用戶每作品一筆），章節頁 upsert、詳情頁「Continue reading」 |
-| 瀏覽數 / 字數（E8） | `Novel.view_count / word_count`、`Chapter.view_count / word_count`（CJK 逐字、Latin 逐詞） |
-| 排行榜 / 最近更新 | `/rankings/`（最熱/最多瀏覽/最高評分/最多討論/最新）、`/recent/` |
-| 標籤、狀態、字數篩選 | `Tag` M2M + `novel_list` 篩選參數 |
-| 卷階層（C4） | `Volume` model + 建立端點；章節可掛卷 |
-| 章節草稿 / 定時發布（C6） | `Chapter.is_draft`、`scheduled_at`；讀取時判斷（無排程器） |
-| 章節目錄頁 | `/novels/<pk>/toc/`（依卷分組、錨點） |
-| 寫作大綱 | `OutlineItem` + `/my/novels/<pk>/outline/` |
-| 作者儀表板 | `/my/dashboard/`（收藏/評論/瀏覽/字數） |
-| 多層留言 + 讚 + 劇透（D6） | `parent` 不限層數、`likes` M2M、`is_spoiler` |
-| 追蹤作者 | `Follow` + follow/unfollow 端點 |
-| 通知（C17） | `Notification` + 列表/標為已讀 |
-| Email 驗證 / 密碼重設 | `Profile.email_verified` + verify 端點；Django `PasswordResetView` |
-| 違規檢舉（F2） | `Report` model + 使用者檢舉表單 |
-| 只讀 JSON API | `novels/api.py`（列表/詳情，metadata） |
-| 工程 | `.github/workflows/test.yml`、`requirements.lock`、env 化 `SECRET_KEY/DEBUG/ALLOWED_HOSTS` |
+| Reading progress (C5) | `ReadingProgress` (one row per user per novel); upserted on the chapter page, "Continue reading" on the detail page |
+| View / word counts (E8) | `Novel.view_count / word_count`, `Chapter.view_count / word_count` (CJK per character, Latin per word) |
+| Rankings / recent updates | `/rankings/` (most popular / most viewed / top rated / most discussed / newest), `/recent/` |
+| Tag, status, word-count filters | `Tag` M2M + `novel_list` filter parameters |
+| Volume hierarchy (C4) | `Volume` model + create endpoint; chapters can be assigned to a volume |
+| Chapter drafts / scheduled publishing (C6) | `Chapter.is_draft`, `scheduled_at`; evaluated at read time (no scheduler) |
+| Table-of-contents page | `/novels/<pk>/toc/` (grouped by volume, anchor links) |
+| Writing outline | `OutlineItem` + `/my/novels/<pk>/outline/` |
+| Author dashboard | `/my/dashboard/` (favorites / comments / views / words) |
+| Multi-level comments + likes + spoilers (D6) | `parent` unlimited depth, `likes` M2M, `is_spoiler` |
+| Follow authors | `Follow` + follow/unfollow endpoints |
+| Notifications (C17) | `Notification` + list / mark-as-read; reply notifications are created automatically |
+| Email verification / password reset | `Profile.email_verified` + verify endpoint; Django `PasswordResetView` |
+| Content reports (F2) | `Report` model + user report form |
+| Read-only JSON API | `novels/api.py` (list / detail, metadata) |
+| Engineering | `.github/workflows/test.yml`, `requirements.lock`, environment-driven `SECRET_KEY/DEBUG/ALLOWED_HOSTS` |
 
-### 不做的範圍（Out of Scope）
+### Out of scope
 
-以下功能**明確排除**，報告中會以「未來工作（Future Work）」說明理由：
+The following are **explicitly excluded**. The report will explain why under "Future Work":
 
-| 排除項目 | 理由 |
+| Excluded item | Reason |
 |---|---|
-| **付費 / 訂閱 / 打賞** | 涉及金流與法規，與課程目標無關 |
-| **即時通知**（WebSocket） | 需 ASGI / channel layer；目前通知為資料庫輪詢式（非即時推送） |
-| **全文檢索引擎**（Elasticsearch） | SQLite `icontains` 已足夠展示搜尋功能 |
-| **圖片裁切／壓縮／CDN** | 使用 `ImageField` 本地儲存即可（未加上傳大小/尺寸驗證） |
-| **私訊 / 動態牆** | 追蹤作者已實作；私訊與動態牆仍不做 |
-| **富文本編輯器** | 章節內容存純文字，安全且易測試 |
-| **行動 App / 原生客戶端** | 以 Bootstrap 5 響應式網頁取代 |
-| **多語系內容翻譯** | 只翻譯介面，不翻譯小說內容 |
-| **資料匯出 / 匯入** | 仍無實作（未做 CSV/JSON 匯出） |
-| **部署到雲端（含 HTTPS、備份）** | 只在本地 `runserver` 執行；已 env 化設定但未提供部署設定 |
+| **Payments / subscriptions / tips** | Involves money flow and regulation; unrelated to the course goals |
+| **Real-time notifications** (WebSocket) | Would need ASGI / a channel layer; notifications are currently database-polled (not pushed in real time) |
+| **Full-text search engine** (Elasticsearch) | SQLite `icontains` is enough to demonstrate search |
+| **Image cropping / compression / CDN** | `ImageField` with local storage is enough (no upload size/dimension validation) |
+| **Direct messages / activity feed** | Following authors is implemented; DMs and feeds are still out |
+| **Rich-text editor** | Chapter content is plain text: safe and easy to test |
+| **Mobile app / native client** | Replaced by a responsive Bootstrap 5 web page |
+| **Translating novel content** | Only the interface is translated, not the novels |
+| **Data export / import** | Not implemented (no CSV/JSON export) |
+| **Cloud deployment (incl. HTTPS, backups)** | Runs only locally via `runserver`; settings are environment-driven but no deployment config is provided |
 
-> 已從此表移除並實作：追蹤作者、多層留言、資料庫通知、章節草稿/定時發布、卷階層、閱讀進度、瀏覽數、字數、排行榜、檢舉。詳見「v2 擴充」。
+> Removed from this table and implemented: follow authors, multi-level comments, database notifications, chapter drafts / scheduled publishing, volume hierarchy, reading progress, view counts, word counts, rankings, reports. See "v2 extensions".
 
-### 技術限制（Constraints）
+### Constraints
 
-| 限制 | 內容 | 影響 |
+| Constraint | Detail | Impact |
 |---|---|---|
-| **資料庫** | SQLite 單檔，不支援高併發寫入 | 適合 demo，不適合正式上線；`CHECK` 約束僅為規格建議 |
-| **伺服器** | Django 開發伺服器（`runserver`） | 非 production 等級，不處理 static files 的正式部署 |
-| **Python 版本** | 3.14.2 | Django 5.2 **自 5.2.8 起官方支援 Python 3.14**（本專案用 5.2.19），無相容性風險 |
-| **時間** | 課程時程內完成 | 功能以 39 項需求為上限，不追加 |
-| **人力** | 小組作業 | 以 AI agent 輔助產生程式碼，需清楚標註 AI / 人類貢獻比例 |
+| **Database** | SQLite single file; no high-concurrency writes | Fine for a demo, not for production; `CHECK` constraints are only a design recommendation |
+| **Server** | Django development server (`runserver`) | Not production grade; does not handle production static-file serving |
+| **Python version** | 3.14.2 | Django 5.2 **has officially supported Python 3.14 since 5.2.8** (this project uses 5.2.19); no compatibility risk |
+| **Time** | Complete within the course schedule | Features capped at the 39 requirements; nothing extra |
+| **People** | Group assignment | Code produced with AI-agent help; the AI / human contribution split must be stated clearly |
 
-### 成功標準（Definition of Done）
+### Definition of done
 
-1. 39 項需求中，**27 項必須（✅）全部完成**；v2 擴充功能亦全部實作
-2. 每個 app 皆有 `TestCase`，**實際 187 個測試、100% 覆蓋率**，全數通過
-3. 三張核心 UML 圖 + 5 張 Sequence Diagram 完成並可渲染
-4. 至少 **10 份**格式完整的 Bug Report（含重現步驟、期望／實際結果）
-5. 中英雙語切換可用：導覽列切換後**全站介面**（含分類名稱）即時變中文／英文，資料庫與程式碼不含中文
-6. 報告依 `Final_Report_Marking_Scheme.docx` 八個項目撰寫
+1. Of the 39 requirements, **all 27 must-haves (✅) are complete**; all v2 extensions are implemented too
+2. Every app has `TestCase` coverage: **265 tests, 100% coverage**, all passing
+3. Three core UML diagrams + Sequence Diagrams completed and renderable
+4. At least **10** well-formed Bug Reports (with reproduction steps, expected / actual results)
+5. Language switching works: after switching in the navbar, the **whole interface** (including category names) switches immediately between English, Traditional Chinese, Japanese and Russian; the database and source code contain no Chinese
+6. The report follows the eight sections of `Final_Report_Marking_Scheme.docx`
 
 ---
 
-## 需求清單（功能列表）
+## Requirements list (feature list)
 
-圖示：✅ 必須　🔵 應該　🟡 加分
+Legend: ✅ Must　🔵 Should　🟡 Bonus
 
-### A. 帳號與權限（accounts）
+### A. Accounts and permissions (accounts)
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| A1 | 註冊 | 用戶名、Email、密碼 | ✅ |
-| A2 | 登入／登出 | 使用 Django 認證，導覽列顯示登入狀態 | ✅ |
-| A3 | 個人主頁 | 暱稱、頭像、簡介 +「我的創作／我的收藏」分頁 | ✅ |
-| A4 | 編輯個人資料 | 修改暱稱、頭像、簡介 | 🔵 |
-| A5 | 修改密碼 | 使用 Django 內建 `PasswordChangeForm`（正確更新資料庫雜湊密碼） | 🔵 |
-| A6 | 權限規則 | 訪客可閱讀；登入者可創作/收藏/評論；僅作者本人或 admin 可編輯/刪除自己的作品與評論 | ✅ |
+| A1 | Register | Username, email, password | ✅ |
+| A2 | Log in / log out | Django authentication; navbar shows login state | ✅ |
+| A3 | Profile page | Nickname, avatar, bio + "My Novels / My Favorites" tabs | ✅ |
+| A4 | Edit profile | Change nickname, avatar, bio | 🔵 |
+| A5 | Change password | Django's built-in `PasswordChangeForm` (correctly updates the hashed password) | 🔵 |
+| A6 | Permission rules | Guests can read; logged-in users can create/favorite/comment; only the author or an admin may edit/delete their novels and comments | ✅ |
 
-### B. 作品瀏覽（讀者端）
+### B. Browsing novels (reader side)
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| B1 | 首頁 | 最新更新、熱門收藏作品 | ✅ |
-| B2 | 作品列表 | 分頁展示所有已發布作品 | ✅ |
-| B3 | 搜尋 | 按書名／作者名搜索 | ✅ |
-| B4 | 分類篩選 | 按 Category 過濾 | ✅ |
-| B5 | 作品詳情頁 | 封面、簡介、作者、分類、狀態、章節列表、收藏數、評論數 | ✅ |
-| B6 | 排序 | 最新、最多收藏、最多評論 | 🔵 |
-| B7 | 作者主頁 | 展示某作者所有已發布作品 | 🔵 |
+| B1 | Home page | Recently updated, most-favorited novels | ✅ |
+| B2 | Novel list | Paginated list of all published novels | ✅ |
+| B3 | Search | Search by title / author | ✅ |
+| B4 | Category filter | Filter by Category | ✅ |
+| B5 | Novel detail page | Cover, summary, author, category, status, chapter list, favorite count, comment count | ✅ |
+| B6 | Sort | Newest, most favorited, most commented | 🔵 |
+| B7 | Author page | All published novels by one author | 🔵 |
 
-### C. 閱讀
+### C. Reading
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| C1 | 章節閱讀頁 | 標題 + 正文 | ✅ |
-| C2 | 上一章／下一章 | 章節導航 | ✅ |
-| C3 | 章節目錄 | 從作品頁跳轉到任意章節 | ✅ |
-| C4 | 免登入閱讀 | 訪客也能看章節 | ✅ |
-| C5 | 閱讀進度記錄 | 記住上次讀到哪個章節（`ReadingProgress`，詳情頁續讀） | ✅ 已實作 |
+| C1 | Chapter reading page | Title + body | ✅ |
+| C2 | Previous / next chapter | Chapter navigation | ✅ |
+| C3 | Table of contents | Jump from the novel page to any chapter | ✅ |
+| C4 | Read without logging in | Guests can read chapters too | ✅ |
+| C5 | Reading progress | Remember the last chapter read (`ReadingProgress`; resume on the detail page) | ✅ Implemented |
 
-### D. 互動（interaction）
+### D. Interaction (interaction)
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| D1 | 收藏／取消收藏 | 登入後可收藏，同作品不得重複 | ✅ |
-| D2 | 我的收藏 | 收藏列表（個人主頁分頁） | ✅ |
-| D3 | 章節評論 | 在章節下發表評論 | ✅ |
-| D4 | 刪除評論 | 評論作者本人或 admin 可刪 | ✅ |
-| D5 | 評論分頁 | 按時間排序顯示 | 🔵 |
-| D6 | 評論回覆 | 多層回覆（parent FK，不限層數） | 🔵 已實作 |
-| D7 | 作品評分 | 每人對每部作品打 1–5 星，可修改 | 🔵 |
+| D1 | Favorite / unfavorite | Can favorite when logged in; no duplicates per novel | ✅ |
+| D2 | My favorites | Favorite list (profile tab) | ✅ |
+| D3 | Chapter comments | Post comments under a chapter | ✅ |
+| D4 | Delete comment | The comment's author or an admin can delete | ✅ |
+| D5 | Comment pagination | Shown sorted by time | 🔵 |
+| D6 | Comment replies | Multi-level replies (parent FK, unlimited depth) | 🔵 Implemented |
+| D7 | Novel rating | Each user rates each novel 1–5 stars; can change it | 🔵 |
 
-### E. 創作（所有登入用戶皆可使用）
+### E. Creation (available to every logged-in user)
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| E1 | 我的作品 | 列表顯示自己的所有作品與狀態 | ✅ |
-| E2 | 新建作品 | 書名、封面、簡介、分類、狀態（連載中／已完結）；`author` 由系統指定為登入者；建立後 `is_published=False` | ✅ |
-| E3 | 編輯作品 | 修改上述欄位 | ✅ |
-| E4 | 刪除作品 | 僅作者本人或 admin 可刪 | ✅ |
-| E5 | 章節管理 | 新增／編輯／刪除章節 | ✅ |
-| E6 | 章節排序 | 依 `order` 自動編排章節，可調整順序 | ✅ |
-| E7 | 發布控制 | 作品建立後預設**不公開**，作者按下「發布」才出現在列表與搜尋結果；發布不要求有任何章節 | 🔵 |
-| E8 | 作品統計 | 作者儀表板顯示收藏數、評論數、瀏覽數、字數 | 🟡 已實作 |
+| E1 | My novels | List all your novels and their status | ✅ |
+| E2 | Create novel | Title, cover, summary, category, status (ongoing / completed); `author` is set to the logged-in user by the system; `is_published=False` after creation | ✅ |
+| E3 | Edit novel | Change the fields above | ✅ |
+| E4 | Delete novel | Only the author or an admin can delete | ✅ |
+| E5 | Manage chapters | Add / edit / delete chapters | ✅ |
+| E6 | Chapter order | Chapters ordered by `order` automatically; order can be adjusted | ✅ |
+| E7 | Publish control | Novels are **unpublished** by default; only after the author presses "Publish" do they appear in lists and search; publishing does not require any chapters | 🔵 |
+| E8 | Novel statistics | Author dashboard shows favorites, comments, views, words | 🟡 Implemented |
 
-### F. 管理後台（admin）
+### F. Admin panel (admin)
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| F1 | Django Admin | 管理 User / Novel / Chapter / Comment / Category / Rating | ✅ |
-| F2 | 內容下架 | 隱藏違規內容：**作品**設 `is_published=False`；**章節／評論**設 `is_active=False` | 🟡 |
+| F1 | Django Admin | Manage User / Novel / Chapter / Comment / Category / Rating | ✅ |
+| F2 | Content takedown | Hide offending content: **novels** → `is_published=False`; **chapters / comments** → `is_active=False` | 🟡 |
 
-### G. 系統與非功能
+### G. System and non-functional
 
-| 編號 | 功能 | 說明 | 優先 |
+| ID | Feature | Detail | Priority |
 |---|---|---|---|
-| G1 | UI 與 i18n | Bootstrap 5 響應式；中英雙語，導覽列語言下拉選單（Django i18n + gettext，含分類名稱） | ✅ |
-| G3 | 表單驗證 | Django Forms 驗證所有輸入 | ✅ |
-| G4 | 自動化測試 | 每個 app 都有 TestCase，總數 > 50 | ✅ |
-| G5 | 種子資料 | management command 灌入示範資料（用戶、作品、章節、評論） | 🔵 |
+| G1 | UI and i18n | Responsive Bootstrap 5; English / Traditional Chinese / Japanese / Russian via a navbar language drop-down (Django i18n + gettext, including category names) | ✅ |
+| G3 | Form validation | All input validated with Django Forms | ✅ |
+| G4 | Automated tests | Every app has `TestCase`; total > 50 | ✅ |
+| G5 | Seed data | A management command loads demo data (users, novels, chapters, comments) | 🔵 |
 
-### 統計
+### Statistics
 
-- ✅ 必須：27 項
-- 🔵 應該：9 項
-- 🟡 加分：3 項
-- 合計：**39 項功能**
-- **全部 39 項已實作**；另加 v2 擴充（排行、標籤、卷、草稿、定時、字數、儀表板、大綱、多層留言/讚/劇透、追蹤、通知、檢舉、Email 驗證、重設、JSON API、CI、env 設定）
+- ✅ Must: 27
+- 🔵 Should: 9
+- 🟡 Bonus: 3
+- Total: **39 features**
+- **All 39 are implemented**; plus v2 extensions (rankings, tags, volumes, drafts, scheduling, word counts, dashboard, outline, multi-level comments/likes/spoilers, following, notifications, reports, email verification, password reset, JSON API, CI, environment settings)
 
-> 註：原 G2（自訂錯誤頁）已移除，編號保留空缺以維持追溯性；G4、G5 屬開發活動，不對應畫面功能。
+> Note: the original G2 (custom error pages) was removed; the number is left unused to preserve traceability. G4 and G5 are development activities and do not map to specific screens.
 
-## 設計決策記錄
+## Design decision log
 
-1. **人人皆可創作**：不設角色區分與作者申請流程，權限規則為「已登入可創作，僅能改自己的內容」，與 Pixiv / AO3 一致。
-2. **評論掛在章節**：與閱讀情境結合，作品頁顯示評論總數。
-3. **保留評分（1–5 星）**：成本低，可增加測試案例。
-4. **支援多層回覆**（v2 調整）：以 `parent` 自關聯 FK 實作，原本限制一層，v2 放寬為不限層數（模板遞迴顯示）。`CommentForm` 只驗證父留言存在與屬同一章節。
-5. **中英雙語（gettext 實作）**：所有介面文字用 `{% trans %}` 或 `gettext` 標記；用戶內容（書名、正文、簡介、留言）不翻譯；英文為基底語言，中文缺翻譯時 fallback 回英文。
-6. **修改密碼走 Django 內建表單**：資料庫存的是雜湊密碼，透過 `PasswordChangeForm` 由程式正確更新 `auth_user.password`。
-7. **發布不要求有章節（E7）**：作品建立後為**未發布**（`is_published=False`），作者按「發布」後才公開。**「至少要有一章」不是平台規則**：因此不用「有沒有章節」阻擋發布。未發布或零章節的作品在詳情頁顯示「暫無章節」。
-   - `Chapter.published_at` 記錄建立時間，`Novel.is_published` 是作品曝光開關；v2 另加 `Chapter.is_draft` / `scheduled_at` 控制單章可見性（草稿不對讀者顯示、定時在讀取時判斷是否到期），由 `ChapterQuerySet.visible()` 統一過濾。
-8. **分類名稱用 gettext 翻譯，不設 `name_en` 欄位**（決議於 i18n 實作階段，取代原「`name` 存中文 + `name_en` 存英文」的設計）：
-   - **問題**：原設計把中文寫進資料庫（`name='奇幻'`）與 `seed_demo`，違反「程式碼與初始化資料不寫中文」與「所有介面文字走 gettext」的原則，且同一件事有兩份真相（DB 與 `.po`）。
-   - **決議**：`Category` 只保留一個 `name` 欄位，存**英文標籤**（`Fantasy`、`Science Fiction`…）；`name_en` 欄位移除（migration `0002_remove_category_name_en`）。中文由 `locale/zh_Hant/LC_MESSAGES/django.po` 提供，`seed_demo` 的分類名稱以 `_()` 標記。
-   - **顯示方式**：`Category.label` 屬性 = `gettext(name)`，`__str__()` 回傳 `label`；模板用 `{{ category.label }}`，表單下拉選單因 `__str__` 而自動翻譯。
-   - **評估過但不採用**：
-     - `{% trans category.name %}`：Django 的 `trans` 對變數不保證翻譯（`.mo` 查表只對字面常數字串可靠）。
-     - `{% blocktrans %}`：會讓資料庫內容進入翻譯檔，等於把資料誤當介面文字。
-     - 直接讓 `{{ category.name }}` 自動翻譯：純變數輸出不做 gettext 查表（已實測），只有表單的 `__str__` 會轉。
-   - **作品內容保持英文**：書名、章節、簡介、留言屬使用者資料，一律不翻譯，也不進 `.po`。
-9. **locale 目錄為 `zh_Hant`，網站路徑不帶語言前綴**：
-   - Django 以 `to_locale('zh-hant')` → `zh_Hant` 尋找翻譯目錄，目錄若命名成 `zh-hant` 會被**完全忽略**（makemessages 產生的預設名稱正是 `zh_Hant`）。
-   - 原 `i18n_patterns(prefix_default_language=False)` 在切到中文後會 404：`LocalePrefixPattern` 以**當前語言**計算前綴，中文時期待 `zh-hant/`，而站內連結都是 `/novels/`。因此 `urls.py` 改回一般 `path()`，語言只由 `django_language` cookie（導覽列切換）決定。
-   - Django 內建 `LocaleMiddleware` 在無語言前綴的路徑會強制回 `LANGUAGE_CODE`，故新增 `config/middleware.py::LocaleMiddleware`（繼承內建類、改用 cookie / `Accept-Language` 決定語言），設定 `Content-Language` 與 `Vary`。
-10. **gettext 工具以 mlocati static build 安裝**：Windows 無內建 `xgettext`/`msgfmt`，安裝 GNU gettext 1.0（SHA256 已核對）至 `.venv/Scripts/gettext/` 並加入 PATH；`.mo` 不進版控，需執行 `compilemessages`。流程見 `ENVIRONMENT.md`。
-11. **定時發布無排程器（v2）**：`Chapter.scheduled_at` 只做「讀取時判斷」（`visible()` 過濾 `scheduled_at > now`），不引入 Celery / cron，維持同步 stack；到期與否在每次查詢即時計算。
-12. **環境變數化設定（v2）**：`SECRET_KEY / DEBUG / ALLOWED_HOSTS` 由環境變數讀取；`DEBUG=False` 且無 `DJANGO_SECRET_KEY` 時啟動直接 `ImproperlyConfigured`，避免誤用開發金鑰上線。開發以 `.env`（`.env.example` 為範本）提供。測試工具（coverage / pytest / pytest-django）置於 `requirements-dev.txt`，執行期相依鎖在 `requirements.lock`。
-13. **測試策略（v2）**：Django `TestCase` 為主要 runner（`manage.py test`）；VS Code Testing 面板改用 `pytest + pytest-django`（官方建議的 Django 路徑），兩者皆可跑同一批 187 測試。覆蓋率以 `coverage --branch` 量測，維持 statements/branches 100%。
-14. **UI 設計系統（v2）**：前端維持 Bootstrap 5（CDN）＋一份 `src/static/css/site.css`，以 CSS 變數建立 token（間距/字級/顏色角色/圓角/focus）。深色模式用 `<html data-theme>` + `localStorage`，並在 `<head>` 以 inline script 於繪製前套用避免主題閃爍；閱讀偏好（字級/行距/字體）同樣存瀏覽器端。無障礙硬性要求：正文對比 ≥ 4.5:1（深色 muted 用 `#b6bcc4`）、觸控目標 ≥ 44px、可見 `:focus-visible`。**不引入新前端框架、build step 或圖示字型**（目前圖示用 emoji）。所有變更僅限模板與 `site.css`，不動 views/models/forms/tests，`{% trans %}` 原字串保留。
+1. **Everyone can create**: no role separation and no author-application flow; the rule is "logged-in users can create, and can only change their own content", the same as Pixiv / AO3.
+2. **Comments belong to chapters**: ties comments to the reading context; the novel page shows the total comment count.
+3. **Keep ratings (1–5 stars)**: cheap and adds test cases.
+4. **Support multi-level replies** (v2 change): implemented with a self-referential `parent` FK. It was originally limited to one level; v2 allows unlimited depth (rendered recursively in the template). `CommentForm` only checks that the parent exists and belongs to the same chapter.
+5. **Four UI languages (gettext implementation)**: every interface string is marked with `{% trans %}` or `gettext`; user content (titles, bodies, summaries, comments) is not translated; English is the base language and missing translations fall back to English.
+6. **Password change uses Django's built-in form**: the database stores hashed passwords; `PasswordChangeForm` updates `auth_user.password` correctly.
+7. **Publishing does not require chapters (E7)**: a novel is **unpublished** after creation (`is_published=False`) and becomes public only after the author presses "Publish". **"At least one chapter" is not a platform rule**, so publishing is never blocked on chapter count. Unpublished or empty novels show "No chapters yet." on the detail page.
+   - `Chapter.published_at` records the creation time; `Novel.is_published` is the novel's visibility switch. v2 adds `Chapter.is_draft` / `scheduled_at` for per-chapter visibility (drafts are hidden from readers; scheduled chapters are checked at read time). `ChapterQuerySet.visible()` applies this filtering in one place.
+8. **Category names are translated with gettext, with no `name_en` column** (decided during the i18n implementation, replacing the original "`name` in Chinese + `name_en` in English" design):
+   - **Problem**: the original design wrote Chinese into the database (`the Chinese category name`) and into `seed_demo`, violating both "no Chinese in code or initial data" and "all interface text goes through gettext", and creating two sources of truth (DB and `.po`).
+   - **Decision**: `Category` keeps a single `name` column storing the **English label** (`Fantasy`, `Science Fiction`, ...); the `name_en` column was removed (migration `0002_remove_category_name_en`). Translations are supplied by `locale/<lang>/LC_MESSAGES/django.po`, and the category names in `seed_demo` are marked with `_()`.
+   - **Display**: the `Category.label` property = `gettext(name)`, and `__str__()` returns `label`; templates use `{{ category.label }}`, and form drop-downs are translated automatically through `__str__`.
+   - **Considered but not used**:
+     - `{% trans category.name %}`: Django's `trans` does not reliably translate variables (the `.mo` lookup is only dependable for literal strings).
+     - `{% blocktrans %}`: would put database content into the translation catalogue, i.e. treat data as interface text.
+     - Letting `{{ category.name }}` translate automatically: plain variable output does no gettext lookup (tested); only a form's `__str__` is converted.
+   - **Novel content stays English**: titles, chapters, summaries and comments are user data; they are never translated and never enter `.po`.
+9. **Locale directories: `zh_Hant` / `ja` / `ru`; URLs carry no language prefix**:
+   - Django looks up the catalogue directory with `to_locale('zh-hant')` → `zh_Hant`; a directory named `zh-hant` would be **completely ignored** (makemessages' default name is `zh_Hant`).
+   - The original `i18n_patterns(prefix_default_language=False)` returned 404 after switching to Chinese: `LocalePrefixPattern` computes the prefix from the **active language** (expecting `zh-hant/`), while in-site links are `/novels/`. `urls.py` therefore uses plain `path()`, and the language is chosen only by the `django_language` cookie (navbar switcher).
+   - Django's built-in `LocaleMiddleware` forces `LANGUAGE_CODE` on paths without a language prefix, so `config/middleware.py::LocaleMiddleware` (subclassing the built-in one) decides the language from the cookie / `Accept-Language` and sets `Content-Language` and `Vary`.
+10. **Catalogues are compiled with a project-local tool**: Windows has no built-in `xgettext` / `msgfmt`, and the lightweight runtime does not ship GNU gettext. `src/tools/compile_po.py` is a pure-Python `.po → .mo` compiler (it also supports `msgstr[N]` plural entries: Japanese `nplurals=1`, Russian `nplurals=3`), so any machine can compile the catalogues without extra software. `.mo` files are not committed; see `ENVIRONMENT.md`.
+11. **Scheduled publishing without a scheduler (v2)**: `Chapter.scheduled_at` is evaluated **at read time** (`visible()` filters out `scheduled_at > now`); no Celery / cron, keeping the stack synchronous. Whether a chapter is due is computed on every query.
+12. **Environment-variable settings (v2)**: `SECRET_KEY / DEBUG / ALLOWED_HOSTS` come from environment variables; with `DEBUG=False` and no `DJANGO_SECRET_KEY` the app raises `ImproperlyConfigured` on startup, preventing accidental use of the dev key in production. Development uses `.env` (template in `.env.example`). Test tooling (coverage / pytest / pytest-django) lives in `requirements-dev.txt`, runtime dependencies are pinned in `requirements.lock`.
+13. **Test strategy (v2)**: Django `TestCase` is the primary runner (`manage.py test`); the VS Code Testing panel uses `pytest + pytest-django` (the officially recommended Django path). Both run the same 265 tests. Coverage is measured with `coverage --branch` and maintained at 100% of statements / branches.
+14. **UI design system (v2)**: the frontend stays Bootstrap 5 (CDN) plus one `src/static/css/site.css`, using CSS variables as tokens (spacing / font size / colour roles / radius / focus). Dark mode uses `<html data-theme>` + `localStorage`, applied by an inline `<head>` script before paint to avoid a theme flash; reading preferences (font size / line height / font) are also stored in the browser. Hard accessibility requirements: body text contrast ≥ 4.5:1 (dark `muted` is `#b6bcc4`), touch targets ≥ 44px, visible `:focus-visible`. **No new frontend framework, build step or icon font** (icons are currently emoji). All changes are limited to templates and `site.css`; views/models/forms/tests are untouched and the original `{% trans %}` strings are preserved.
 
-## 報告對應（Final_Report_Marking_Scheme.docx）
+## Report mapping (Final_Report_Marking_Scheme.docx)
 
-- Summary and Requirements（10）：本文件的需求清單
-- Project Plan（10）：範圍、估時、限制條件
-- Analysis and Design（20）：use case diagram + UML class diagram + ER diagram
-- Implementation（20）：需清楚標註 AI 生成 vs. 人類修改的程式碼
-- Test Cases（20）：> 50 個測試案例與測試策略
-- Bug Report（10）：> 10 份詳細 bug 報告
-- Weekly Activity（10）：每週活動記錄與組員分工
+- Summary and Requirements (10): the requirements list in this document
+- Project Plan (10): scope, estimates, constraints
+- Analysis and Design (20): use case diagram + UML class diagram + ER diagram
+- Implementation (20): must clearly label AI-generated vs. human-modified code
+- Test Cases (20): > 50 test cases and the test strategy
+- Bug Report (10): > 10 detailed bug reports
+- Weekly Activity (10): weekly activity log and team-member contributions
 
-## 後續步驟
+## Next steps
 
-1. 畫 use case diagram + UML class diagram + ER diagram
-2. 建立 Django 專案骨架與 models.py
-3. 依需求清單逐項實作
-4. 撰寫測試（目標 > 50）
-5. 收集 bug 報告與週報
+1. Draw the use case diagram + UML class diagram + ER diagram
+2. Build the Django project skeleton and `models.py`
+3. Implement each item of the requirements list in turn
+4. Write tests (target > 50)
+5. Collect bug reports and weekly reports
