@@ -13,7 +13,14 @@ from accounts.permissions import author_or_admin, comment_owner
 from novels.models import Chapter, Novel
 
 from .forms import CommentForm, DiscussionForm, DiscussionReplyForm, RatingForm
-from .models import Comment, Discussion, DiscussionReply, Favorite, Rating
+from .models import (
+    Comment,
+    Discussion,
+    DiscussionReply,
+    Favorite,
+    Notification,
+    Rating,
+)
 from .translation import TranslationError, target_language_code, translate_text
 
 
@@ -55,7 +62,7 @@ def my_favorites(request):
 @login_required
 @require_POST
 def comment_create(request, novel_pk, order):
-    """Post a comment or an (one-level) reply (D3, D6)."""
+    """Post a comment or a (threaded) reply (D3, D6)."""
     novel = get_object_or_404(Novel, pk=novel_pk)
     chapter = get_object_or_404(Chapter.objects.active(), novel=novel, order=order)
 
@@ -66,6 +73,16 @@ def comment_create(request, novel_pk, order):
         comment.chapter = chapter
         comment.parent = form.cleaned_data.get('parent')
         comment.save()
+        if comment.parent_id and comment.parent.user_id != request.user.pk:
+            Notification.objects.create(
+                recipient=comment.parent.user,
+                kind=Notification.Kind.REPLY,
+                message=_('%(user)s replied to your comment on "%(novel)s".') % {
+                    'user': request.user.profile.display_name,
+                    'novel': novel.title,
+                },
+                url=chapter.get_absolute_url(),
+            )
         messages.success(request, _('Comment posted.'))
     else:
         error = form.errors.get('__all__')
@@ -300,6 +317,23 @@ def discussion_reply(request, pk):
         reply.user = request.user
         reply.parent = form.cleaned_data.get('parent')
         reply.save()
+        # Notify the person being replied to, or the thread author for a
+        # top-level reply. Never notify yourself.
+        recipient = None
+        if reply.parent_id:
+            recipient = reply.parent.user
+        elif discussion.user_id != request.user.pk:
+            recipient = discussion.user
+        if recipient is not None and recipient.pk != request.user.pk:
+            Notification.objects.create(
+                recipient=recipient,
+                kind=Notification.Kind.REPLY,
+                message=_('%(user)s replied in "%(title)s".') % {
+                    'user': request.user.profile.display_name,
+                    'title': discussion.title,
+                },
+                url=discussion.get_absolute_url(),
+            )
         messages.success(request, _('Reply posted.'))
     else:
         error = form.errors.get('__all__')

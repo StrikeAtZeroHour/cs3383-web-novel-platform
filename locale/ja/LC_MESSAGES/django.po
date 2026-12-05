@@ -1,0 +1,1321 @@
+# Japanese (ja) translation of the Inkwell UI.
+# Copyright (C) 2026 CS3383 Project Team
+# This file is distributed under the same license as the PACKAGE package.
+# CS3383 Project Team, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Inkwell 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:53+0800\n"
+"PO-Revision-Date: 2026-12-05 12:00+0800\n"
+"Last-Translator: CS3383 Project Team\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+
+#: .\accounts\forms.py:15
+msgid "Email"
+msgstr "メールアドレス"
+
+#: .\accounts\forms.py:17
+msgid "Optional. Never shown publicly."
+msgstr "任意項目。公開されることはありません。"
+
+#: .\accounts\models.py:32
+msgid "Nickname"
+msgstr "ニックネーム"
+
+#: .\accounts\models.py:33
+msgid "Bio"
+msgstr "自己紹介"
+
+#: .\accounts\models.py:35
+msgid "Avatar"
+msgstr "アバター"
+
+#: .\accounts\models.py:40 .\templates\accounts\profile.html:34
+msgid "Email verified"
+msgstr "メール認証済み"
+
+#: .\accounts\models.py:41 .\interaction\models.py:27
+#: .\interaction\models.py:130 .\interaction\models.py:170
+#: .\interaction\models.py:210 .\interaction\models.py:234
+#: .\interaction\models.py:280 .\novels\models.py:96 .\novels\models.py:197
+msgid "Created at"
+msgstr "作成日時"
+
+#: .\accounts\models.py:42 .\interaction\models.py:69
+#: .\interaction\models.py:171 .\novels\models.py:97
+msgid "Updated at"
+msgstr "更新日時"
+
+#: .\accounts\models.py:45
+msgid "Profile"
+msgstr "プロフィール"
+
+#: .\accounts\models.py:46
+msgid "Profiles"
+msgstr "プロフィール"
+
+#: .\accounts\views.py:25
+msgid "Welcome! Your account has been created."
+msgstr "ようこそ！アカウントが作成されました。"
+
+#: .\accounts\views.py:88
+msgid "Profile updated."
+msgstr "プロフィールを更新しました。"
+
+#: .\accounts\views.py:107
+msgid "Email verified."
+msgstr "メールアドレスを認証しました。"
+
+#: .\config\settings.py:140
+msgid "English"
+msgstr "English"
+
+#: .\config\settings.py:141
+msgid "Traditional Chinese"
+msgstr "繁體中文"
+
+#: .\interaction\admin.py:27 .\interaction\models.py:121 .\novels\models.py:188
+msgid "Content"
+msgstr "内容"
+
+#: .\interaction\admin.py:31
+msgid "Takedown selected comments (hide)"
+msgstr "選択したコメントを非表示にする"
+
+#: .\interaction\admin.py:34
+#, python-format
+msgid "%(count)s comment(s) hidden."
+msgstr "%(count)s 件のコメントを非表示にしました。"
+
+#: .\interaction\admin.py:36
+msgid "Restore selected comments"
+msgstr "選択したコメントを復元する"
+
+#: .\interaction\admin.py:39
+#, python-format
+msgid "%(count)s comment(s) restored."
+msgstr "%(count)s 件のコメントを復元しました。"
+
+#: .\interaction\forms.py:27 .\templates\novels\chapter_read.html:56
+msgid "Write a comment..."
+msgstr "コメントを書く…"
+
+#: .\interaction\forms.py:34
+msgid "Comment cannot be empty."
+msgstr "コメントを入力してください。"
+
+#: .\interaction\forms.py:46
+msgid "The comment you replied to no longer exists."
+msgstr "返信先のコメントは既に削除されています。"
+
+#: .\interaction\forms.py:55 .\interaction\models.py:167
+msgid "Score"
+msgstr "評価"
+
+#: .\interaction\models.py:19 .\interaction\models.py:55
+#: .\interaction\models.py:105 .\interaction\models.py:158
+msgid "User"
+msgstr "ユーザー"
+
+#: .\interaction\models.py:25 .\interaction\models.py:61
+#: .\interaction\models.py:164 .\interaction\models.py:298
+#: .\novels\models.py:102 .\novels\models.py:140 .\novels\models.py:177
+msgid "Novel"
+msgstr "作品"
+
+#: .\interaction\models.py:30
+msgid "Favorite"
+msgstr "お気に入り"
+
+#: .\interaction\models.py:31 .\templates\novels\dashboard.html:11
+msgid "Favorites"
+msgstr "お気に入り"
+
+#: .\interaction\models.py:67 .\interaction\models.py:111
+#: .\novels\models.py:207 .\templates\novels\chapter_form.html:4
+#: .\templates\novels\chapter_form.html:11
+#: .\templates\novels\chapter_read.html:37
+#: .\templates\novels\novel_detail.html:22
+msgid "Chapter"
+msgstr "エピソード"
+
+#: .\interaction\models.py:72 .\interaction\models.py:73
+msgid "Reading progress"
+msgstr "読書進捗"
+
+#: .\interaction\models.py:119
+msgid "Reply to"
+msgstr "返信先"
+
+#: .\interaction\models.py:122 .\novels\models.py:190
+msgid "Active"
+msgstr "表示中"
+
+#: .\interaction\models.py:123 .\templates\novels\chapter_read.html:71
+msgid "Spoiler"
+msgstr "ネタバレ"
+
+#: .\interaction\models.py:128
+msgid "Likes"
+msgstr "いいね数"
+
+#: .\interaction\models.py:135 .\templates\novels\chapter_read.html:54
+msgid "Comment"
+msgstr "コメント"
+
+#: .\interaction\models.py:136 .\templates\novels\chapter_read.html:49
+#: .\templates\novels\dashboard.html:12
+msgid "Comments"
+msgstr "コメント"
+
+#: .\interaction\models.py:174
+msgid "Rating"
+msgstr "評価"
+
+#: .\interaction\models.py:175
+msgid "Ratings"
+msgstr "評価"
+
+#: .\interaction\models.py:190 .\interaction\views.py:111
+msgid "Score must be between 1 and 5."
+msgstr "評価は 1 から 5 の間で指定してください。"
+
+#: .\interaction\models.py:197 .\templates\novels\chapter_read.html:118
+msgid "Reply"
+msgstr "返信"
+
+#: .\interaction\models.py:198
+#| msgid "Next chapter"
+msgid "New chapter"
+msgstr "新しいエピソード"
+
+#: .\interaction\models.py:204
+msgid "Recipient"
+msgstr "受信者"
+
+#: .\interaction\models.py:206
+msgid "Kind"
+msgstr "種類"
+
+#: .\interaction\models.py:207
+msgid "Message"
+msgstr "メッセージ"
+
+#: .\interaction\models.py:208
+msgid "URL"
+msgstr "URL"
+
+#: .\interaction\models.py:209
+msgid "Read"
+msgstr "既読"
+
+#: .\interaction\models.py:213
+msgid "Notification"
+msgstr "通知"
+
+#: .\interaction\models.py:214 .\templates\base.html:44
+#: .\templates\interaction\notifications.html:3
+#: .\templates\interaction\notifications.html:6
+#| msgid "Actions"
+msgid "Notifications"
+msgstr "通知"
+
+#: .\interaction\models.py:237 .\templates\accounts\profile.html:40
+msgid "Follow"
+msgstr "フォロー"
+
+#: .\interaction\models.py:238
+msgid "Follows"
+msgstr "フォロワー数"
+
+#: .\interaction\models.py:254
+msgid "Open"
+msgstr "対応待ち"
+
+#: .\interaction\models.py:255
+msgid "Resolved"
+msgstr "対応済み"
+
+#: .\interaction\models.py:256
+msgid "Rejected"
+msgstr "却下"
+
+#: .\interaction\models.py:277 .\templates\novels\novel_detail.html:160
+msgid "Reason"
+msgstr "理由"
+
+#: .\interaction\models.py:279 .\novels\models.py:86
+#: .\templates\novels\my_novels.html:20 .\templates\novels\novel_list.html:30
+msgid "Status"
+msgstr "状態"
+
+#: .\interaction\models.py:283 .\templates\novels\novel_detail.html:161
+msgid "Report"
+msgstr "通報"
+
+#: .\interaction\models.py:284
+msgid "Reports"
+msgstr "通報"
+
+#: .\interaction\models.py:300 .\novels\models.py:77 .\novels\models.py:142
+#: .\templates\novels\dashboard.html:9 .\templates\novels\my_novels.html:17
+#: .\templates\novels\outline_list.html:10
+msgid "Title"
+msgstr "タイトル"
+
+#: .\interaction\models.py:301
+msgid "Body"
+msgstr "本文"
+
+#: .\interaction\models.py:302 .\novels\models.py:143 .\novels\models.py:189
+msgid "Order"
+msgstr "順序"
+
+#: .\interaction\models.py:305
+msgid "Outline item"
+msgstr "プロット項目"
+
+#: .\interaction\models.py:306
+msgid "Outline items"
+msgstr "プロット項目"
+
+#: .\interaction\views.py:27 .\interaction\views.py:107 .\novels\views.py:112
+#: .\novels\views.py:152 .\novels\views.py:410
+msgid "Novel not found."
+msgstr "作品が見つかりません。"
+
+#: .\interaction\views.py:32
+msgid "Removed from favorites."
+msgstr "お気に入りから削除しました。"
+
+#: .\interaction\views.py:35
+msgid "Added to favorites."
+msgstr "お気に入りに追加しました。"
+
+#: .\interaction\views.py:67
+msgid "Comment posted."
+msgstr "コメントを投稿しました。"
+
+#: .\interaction\views.py:72
+msgid "Please check your comment and try again."
+msgstr "コメントを確認して、もう一度お試しください。"
+
+#: .\interaction\views.py:83
+msgid "You are not allowed to delete this comment."
+msgstr "このコメントを削除する権限がありません。"
+
+#: .\interaction\views.py:90
+msgid "Comment deleted."
+msgstr "コメントを削除しました。"
+
+#: .\interaction\views.py:124
+msgid "Rating saved."
+msgstr "評価を保存しました。"
+
+#: .\interaction\views.py:159
+msgid "You cannot follow yourself."
+msgstr "自分自身をフォローすることはできません。"
+
+#: .\interaction\views.py:201
+msgid "Report submitted."
+msgstr "通報を送信しました。"
+
+#: .\novels\admin.py:15 .\novels\models.py:103
+msgid "Novels"
+msgstr "作品"
+
+#: .\novels\admin.py:41
+msgid "Takedown selected novels (unpublish)"
+msgstr "選択した作品を非公開にする"
+
+#: .\novels\admin.py:47
+#, python-format
+msgid "%(count)s novel(s) taken down."
+msgstr "%(count)s 件の作品を非公開にしました。"
+
+#: .\novels\admin.py:49
+msgid "Restore selected novels (publish)"
+msgstr "選択した作品を再公開する"
+
+#: .\novels\admin.py:55
+#, python-format
+msgid "%(count)s novel(s) restored."
+msgstr "%(count)s 件の作品を復元しました。"
+
+#: .\novels\admin.py:66
+msgid "Takedown selected chapters (hide)"
+msgstr "選択したエピソードを非表示にする"
+
+#: .\novels\admin.py:69
+#, python-format
+msgid "%(count)s chapter(s) hidden."
+msgstr "%(count)s 件のエピソードを非表示にしました。"
+
+#: .\novels\admin.py:71
+msgid "Restore selected chapters"
+msgstr "選択したエピソードを復元する"
+
+#: .\novels\admin.py:74
+#, python-format
+msgid "%(count)s chapter(s) restored."
+msgstr "%(count)s 件のエピソードを復元しました。"
+
+#: .\novels\forms.py:25
+msgid "Select a category"
+msgstr "カテゴリーを選択"
+
+#: .\novels\management\commands\seed_demo.py:21
+#: .\novels\management\commands\seed_demo.py:33
+msgid "Fantasy"
+msgstr "ファンタジー"
+
+#: .\novels\management\commands\seed_demo.py:22
+#: .\novels\management\commands\seed_demo.py:44
+msgid "Science Fiction"
+msgstr "SF"
+
+#: .\novels\management\commands\seed_demo.py:23
+#: .\novels\management\commands\seed_demo.py:54
+msgid "Mystery"
+msgstr "ミステリー"
+
+#: .\novels\management\commands\seed_demo.py:24
+msgid "Romance"
+msgstr "恋愛"
+
+#: .\novels\management\commands\seed_demo.py:25
+msgid "Urban"
+msgstr "現代"
+
+#: .\novels\management\commands\seed_demo.py:26
+msgid "Historical"
+msgstr "歴史"
+
+#: .\novels\models.py:21 .\novels\models.py:40
+msgid "Name"
+msgstr "名前"
+
+#: .\novels\models.py:24 .\novels\models.py:75
+#: .\templates\novels\my_novels.html:18 .\templates\novels\novel_list.html:19
+msgid "Category"
+msgstr "カテゴリー"
+
+#: .\novels\models.py:25
+msgid "Categories"
+msgstr "カテゴリー"
+
+#: .\novels\models.py:43 .\templates\novels\novel_list.html:38
+msgid "Tag"
+msgstr "タグ"
+
+#: .\novels\models.py:44 .\novels\models.py:93
+msgid "Tags"
+msgstr "タグ"
+
+#: .\novels\models.py:62 .\templates\novels\_novel_grid.html:14
+#: .\templates\novels\novel_detail.html:85
+#: .\templates\novels\novel_list.html:33
+msgid "Ongoing"
+msgstr "連載中"
+
+#: .\novels\models.py:63 .\templates\novels\_novel_grid.html:14
+#: .\templates\novels\novel_detail.html:85
+#: .\templates\novels\novel_list.html:34
+msgid "Completed"
+msgstr "完結"
+
+#: .\novels\models.py:69
+msgid "Author"
+msgstr "作者"
+
+#: .\novels\models.py:79
+msgid "Cover"
+msgstr "表紙"
+
+#: .\novels\models.py:84
+msgid "Summary"
+msgstr "あらすじ"
+
+#: .\novels\models.py:91 .\templates\novels\my_novels.html:33
+msgid "Published"
+msgstr "公開済み"
+
+#: .\novels\models.py:94 .\novels\models.py:195
+msgid "View count"
+msgstr "閲覧数"
+
+#: .\novels\models.py:95 .\novels\models.py:196
+msgid "Word count"
+msgstr "文字数"
+
+#: .\novels\models.py:146 .\novels\models.py:185 .\templates\novels\toc.html:10
+msgid "Volume"
+msgstr "巻"
+
+#: .\novels\models.py:147
+msgid "Volumes"
+msgstr "巻"
+
+#: .\novels\models.py:187
+msgid "Chapter title"
+msgstr "エピソードタイトル"
+
+#: .\novels\models.py:191 .\templates\novels\novel_detail.html:126
+#: .\templates\novels\novel_detail.html:139 .\templates\novels\toc.html:34
+msgid "Draft"
+msgstr "下書き"
+
+#: .\novels\models.py:193
+msgid "Scheduled at"
+msgstr "公開予定日時"
+
+#: .\novels\models.py:194
+msgid "If set in the future, the chapter is hidden until then."
+msgstr "未来の日時を設定すると、その時刻までエピソードは非表示になります。"
+
+#: .\novels\models.py:199
+msgid "Published at"
+msgstr "作成日時"
+
+#: .\novels\models.py:201
+msgid "Creation time. Chapters have no draft state."
+msgstr "作成日時。エピソードには下書き状態がありません。"
+
+#: .\novels\models.py:208 .\templates\novels\my_novels.html:19
+#: .\templates\novels\novel_detail.html:117 .\templates\novels\toc.html:25
+msgid "Chapters"
+msgstr "エピソード"
+
+#: .\novels\views.py:221
+msgid "Novel created. Publish it when ready."
+msgstr "作品を作成しました。準備ができたら公開してください。"
+
+#: .\novels\views.py:234 .\novels\views.py:288 .\novels\views.py:313
+#: .\novels\views.py:339 .\novels\views.py:353 .\novels\views.py:443
+#: .\novels\views.py:455 .\novels\views.py:473 .\novels\views.py:490
+msgid "You are not allowed to edit this novel."
+msgstr "この作品を編集する権限がありません。"
+
+#: .\novels\views.py:240
+msgid "Novel updated."
+msgstr "作品を更新しました。"
+
+#: .\novels\views.py:256
+msgid "You are not allowed to delete this novel."
+msgstr "この作品を削除する権限がありません。"
+
+#: .\novels\views.py:259
+msgid "Novel deleted."
+msgstr "作品を削除しました。"
+
+#: .\novels\views.py:269
+msgid "You are not allowed to publish this novel."
+msgstr "この作品を公開する権限がありません。"
+
+#: .\novels\views.py:273
+msgid "Novel unpublished."
+msgstr "作品を非公開にしました。"
+
+#: .\novels\views.py:276
+msgid "Novel published."
+msgstr "作品を公開しました。"
+
+#: .\novels\views.py:300
+msgid "Chapter added."
+msgstr "エピソードを追加しました。"
+
+#: .\novels\views.py:321
+msgid "Chapter updated."
+msgstr "エピソードを更新しました。"
+
+#: .\novels\views.py:343
+msgid "Chapter deleted."
+msgstr "エピソードを削除しました。"
+
+#: .\novels\views.py:365
+msgid "Chapter order updated."
+msgstr "エピソードの順序を更新しました。"
+
+#: .\novels\views.py:461
+msgid "Outline item added."
+msgstr "プロット項目を追加しました。"
+
+#: .\novels\views.py:478
+msgid "Volume added."
+msgstr "巻を追加しました。"
+
+#: .\novels\views.py:494
+#| msgid "Chapter updated."
+msgid "Chapter visibility updated."
+msgstr "エピソードの公開設定を更新しました。"
+
+#: .\templates\accounts\login.html:4 .\templates\accounts\login.html:9
+#: .\templates\accounts\login.html:29 .\templates\accounts\register.html:29
+#: .\templates\base.html:73 .\templates\novels\chapter_read.html:61
+msgid "Log in"
+msgstr "ログイン"
+
+#: .\templates\accounts\login.html:18
+msgid "Username"
+msgstr "ユーザー名"
+
+#: .\templates\accounts\login.html:22
+msgid "Password"
+msgstr "パスワード"
+
+#: .\templates\accounts\login.html:26
+msgid "Please enter a correct username and password."
+msgstr "正しいユーザー名とパスワードを入力してください。"
+
+#: .\templates\accounts\login.html:32
+msgid "No account yet?"
+msgstr "アカウントをお持ちでないですか？"
+
+#: .\templates\accounts\login.html:33 .\templates\accounts\register.html:4
+#: .\templates\accounts\register.html:25 .\templates\base.html:74
+msgid "Sign up"
+msgstr "新規登録"
+
+#: .\templates\accounts\password_change.html:4
+#: .\templates\accounts\password_change.html:9
+#: .\templates\accounts\password_change.html:25
+#: .\templates\accounts\password_change_done.html:4
+#: .\templates\accounts\password_change_done.html:9
+#: .\templates\accounts\profile.html:30
+msgid "Change password"
+msgstr "パスワード変更"
+
+#: .\templates\accounts\password_change.html:26
+#: .\templates\accounts\profile_edit.html:25
+#: .\templates\novels\chapter_form.html:32
+#: .\templates\novels\novel_form.html:29
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: .\templates\accounts\password_change_done.html:10
+msgid "Your password has been changed."
+msgstr "パスワードを変更しました。"
+
+#: .\templates\accounts\password_change_done.html:11
+msgid "Back to profile"
+msgstr "プロフィールに戻る"
+
+#: .\templates\accounts\password_reset.html:3
+#: .\templates\accounts\password_reset.html:5
+#| msgid "Change password"
+msgid "Reset password"
+msgstr "パスワードを再設定"
+
+#: .\templates\accounts\password_reset.html:9
+msgid "Send reset link"
+msgstr "再設定リンクを送信"
+
+#: .\templates\accounts\password_reset_confirm.html:3
+#: .\templates\accounts\password_reset_confirm.html:5
+#| msgid "Change password"
+msgid "Set new password"
+msgstr "新しいパスワードを設定"
+
+#: .\templates\accounts\password_reset_confirm.html:9
+#| msgid "Change password"
+msgid "Save new password"
+msgstr "新しいパスワードを保存"
+
+#: .\templates\accounts\password_reset_done.html:3
+msgid "Reset link sent"
+msgstr "再設定リンクを送信しました"
+
+#: .\templates\accounts\password_reset_done.html:5
+msgid "Check your inbox"
+msgstr "受信トレイを確認してください"
+
+#: .\templates\accounts\password_reset_done.html:6
+msgid "If an account exists for that email, a reset link has been sent."
+msgstr "そのメールアドレスのアカウントが存在する場合、再設定リンクを送信しました。"
+
+#: .\templates\accounts\password_reset_email.txt:2
+msgid "You requested a password reset."
+msgstr "パスワードの再設定が申請されました。"
+
+#: .\templates\accounts\profile.html:25
+msgid "followers"
+msgstr "フォロワー"
+
+#: .\templates\accounts\profile.html:26
+msgid "following"
+msgstr "フォロー中"
+
+#: .\templates\accounts\profile.html:29
+#: .\templates\accounts\profile_edit.html:4
+#: .\templates\accounts\profile_edit.html:9
+msgid "Edit profile"
+msgstr "プロフィールを編集"
+
+#: .\templates\accounts\profile.html:32
+msgid "Verify email"
+msgstr "メールアドレスを認証"
+
+#: .\templates\accounts\profile.html:40
+msgid "Unfollow"
+msgstr "フォロー解除"
+
+#: .\templates\accounts\profile.html:50 .\templates\base.html:56
+#: .\templates\novels\my_novels.html:4 .\templates\novels\my_novels.html:8
+msgid "My novels"
+msgstr "マイ作品"
+
+#: .\templates\accounts\profile.html:51 .\templates\base.html:58
+#: .\templates\interaction\my_favorites.html:4
+#: .\templates\interaction\my_favorites.html:8
+msgid "My favorites"
+msgstr "マイお気に入り"
+
+#: .\templates\accounts\profile.html:64 .\templates\novels\home.html:46
+msgid "No favorites yet."
+msgstr "お気に入りはまだありません。"
+
+#: .\templates\accounts\profile.html:67 .\templates\accounts\profile.html:71
+msgid "No published novels yet."
+msgstr "公開中の作品はまだありません。"
+
+#: .\templates\accounts\profile.html:70
+msgid "Published novels"
+msgstr "公開中の作品"
+
+#: .\templates\accounts\profile_edit.html:24
+#: .\templates\novels\novel_detail.html:112
+#: .\templates\novels\novel_form.html:28
+msgid "Save"
+msgstr "保存"
+
+#: .\templates\accounts\register.html:9
+msgid "Create an account"
+msgstr "アカウントを作成"
+
+#: .\templates\accounts\register.html:28
+msgid "Already have an account?"
+msgstr "すでにアカウントをお持ちですか？"
+
+#: .\templates\base.html:7 .\templates\novels\home.html:4
+msgid "Inkwell"
+msgstr "Inkwell"
+
+#: .\templates\base.html:26
+msgid "Toggle navigation"
+msgstr "ナビゲーションを切り替え"
+
+#: .\templates\base.html:32
+#| msgid "Title, summary or author"
+msgid "Search title or author"
+msgstr "タイトルまたは作者で検索"
+
+#: .\templates\base.html:32 .\templates\novels\novel_list.html:14
+msgid "Search"
+msgstr "検索"
+
+#: .\templates\base.html:35
+msgid "Browse"
+msgstr "作品を探す"
+
+#: .\templates\base.html:36 .\templates\base.html:113
+#: .\templates\novels\ranking.html:3 .\templates\novels\ranking.html:5
+#| msgid "Ratings"
+msgid "Rankings"
+msgstr "ランキング"
+
+#: .\templates\base.html:37 .\templates\base.html:113
+msgid "Recent"
+msgstr "最近の更新"
+
+#: .\templates\base.html:41
+msgid "Toggle theme"
+msgstr "テーマを切り替え"
+
+#: .\templates\base.html:55
+#| msgid "Edit profile"
+msgid "My profile"
+msgstr "マイプロフィール"
+
+#: .\templates\base.html:57 .\templates\novels\dashboard.html:3
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+#: .\templates\base.html:61
+msgid "Admin"
+msgstr "管理画面"
+
+#: .\templates\base.html:67
+msgid "Log out"
+msgstr "ログアウト"
+
+#: .\templates\base.html:81
+msgid "Language"
+msgstr "言語"
+
+#: .\templates\base.html:101
+msgid "Close"
+msgstr "閉じる"
+
+#: .\templates\base.html:112
+msgid "A web novel platform — read, write, share"
+msgstr "ウェブ小説プラットフォーム — 読む、書く、共有する"
+
+#: .\templates\interaction\my_favorites.html:9
+#: .\templates\interaction\my_favorites.html:42 .\templates\novels\home.html:13
+#: .\templates\novels\novel_list.html:4 .\templates\novels\novel_list.html:8
+msgid "Browse novels"
+msgstr "作品を探す"
+
+#: .\templates\interaction\my_favorites.html:32
+msgid "Remove"
+msgstr "削除"
+
+#: .\templates\interaction\my_favorites.html:41
+msgid "You have no favorites yet."
+msgstr "お気に入りはまだありません。"
+
+#: .\templates\interaction\notifications.html:9
+msgid "Mark all read"
+msgstr "すべて既読にする"
+
+#: .\templates\interaction\notifications.html:17
+#| msgid "Newest"
+msgid "New"
+msgstr "新着"
+
+#: .\templates\interaction\notifications.html:23
+#| msgid "Novel not found."
+msgid "No notifications."
+msgstr "通知はありません。"
+
+#: .\templates\novels\_novel_grid.html:33
+#| msgid "Password"
+msgid "words"
+msgstr "文字"
+
+#: .\templates\novels\_pagination.html:3 .\templates\novels\novel_list.html:76
+msgid "Pagination"
+msgstr "ページ送り"
+
+#: .\templates\novels\_pagination.html:6
+#: .\templates\novels\chapter_read.html:136
+#: .\templates\novels\novel_list.html:80
+msgid "Previous"
+msgstr "前へ"
+
+#: .\templates\novels\_pagination.html:10
+#: .\templates\novels\chapter_read.html:32
+#: .\templates\novels\chapter_read.html:140
+#: .\templates\novels\novel_list.html:88
+msgid "Next"
+msgstr "次へ"
+
+#: .\templates\novels\chapter_form.html:14
+msgid "Edit chapter"
+msgstr "エピソードを編集"
+
+#: .\templates\novels\chapter_form.html:14 .\templates\novels\my_novels.html:41
+#: .\templates\novels\novel_detail.html:48
+msgid "Add chapter"
+msgstr "エピソードを追加"
+
+#: .\templates\novels\chapter_form.html:31
+msgid "Save chapter"
+msgstr "エピソードを保存"
+
+#: .\templates\novels\chapter_read.html:10
+#: .\templates\novels\novel_detail.html:118 .\templates\novels\toc.html:3
+#| msgid "Content"
+msgid "Contents"
+msgstr "目次"
+
+#: .\templates\novels\chapter_read.html:12
+msgid "Text"
+msgstr "本文"
+
+#: .\templates\novels\chapter_read.html:13
+msgid "Font size"
+msgstr "文字サイズ"
+
+#: .\templates\novels\chapter_read.html:17
+msgid "Line height"
+msgstr "行間"
+
+#: .\templates\novels\chapter_read.html:21
+msgid "Font family"
+msgstr "フォント"
+
+#: .\templates\novels\chapter_read.html:22
+msgid "Serif"
+msgstr "明朝体"
+
+#: .\templates\novels\chapter_read.html:23
+msgid "Sans"
+msgstr "ゴシック体"
+
+#: .\templates\novels\chapter_read.html:25
+msgid "Theme"
+msgstr "テーマ"
+
+#: .\templates\novels\chapter_read.html:31
+#| msgid "Previous"
+msgid "Prev"
+msgstr "前へ"
+
+#: .\templates\novels\chapter_read.html:42
+msgid "Previous chapter"
+msgstr "前のエピソード"
+
+#: .\templates\novels\chapter_read.html:43
+msgid "Next chapter"
+msgstr "次のエピソード"
+
+#: .\templates\novels\chapter_read.html:57
+msgid "Post comment"
+msgstr "コメントを投稿"
+
+#: .\templates\novels\chapter_read.html:61
+msgid "to leave a comment."
+msgstr "とコメントできます。"
+
+#: .\templates\novels\chapter_read.html:76
+#: .\templates\novels\chapter_read.html:101
+msgid "Like"
+msgstr "いいね"
+
+#: .\templates\novels\chapter_read.html:83
+#: .\templates\novels\chapter_read.html:106
+#: .\templates\novels\my_novels.html:52
+#: .\templates\novels\novel_detail.html:144
+msgid "Delete"
+msgstr "削除"
+
+#: .\templates\novels\chapter_read.html:122
+msgid "Write a reply..."
+msgstr "返信を書く…"
+
+#: .\templates\novels\chapter_read.html:123
+msgid "Post reply"
+msgstr "返信を投稿"
+
+#: .\templates\novels\chapter_read.html:129
+msgid "No comments yet."
+msgstr "コメントはまだありません。"
+
+#: .\templates\novels\chapter_read.html:133
+msgid "Comment pagination"
+msgstr "コメントのページ送り"
+
+#: .\templates\novels\dashboard.html:5
+msgid "Author dashboard"
+msgstr "作者ダッシュボード"
+
+#: .\templates\novels\dashboard.html:10
+msgid "Views"
+msgstr "閲覧数"
+
+#: .\templates\novels\dashboard.html:13
+msgid "Words"
+msgstr "文字数"
+
+#: .\templates\novels\dashboard.html:25
+#| msgid "No published novels yet."
+msgid "No novels yet."
+msgstr "作品はまだありません。"
+
+#: .\templates\novels\home.html:10
+msgid "Read and write original novels"
+msgstr "オリジナル小説を読む・書く"
+
+#: .\templates\novels\home.html:11
+msgid "Everyone can publish. Browse free, favorite, comment, and start writing your own story."
+msgstr "誰でも作品を公開できます。無料で読んで、お気に入りに追加し、コメントし、自分の物語を書き始めましょう。"
+
+#: .\templates\novels\home.html:15 .\templates\novels\home.html:17
+#: .\templates\novels\home.html:70
+msgid "Start writing"
+msgstr "執筆を始める"
+
+#: .\templates\novels\home.html:27
+msgid "All"
+msgstr "すべて"
+
+#: .\templates\novels\home.html:37 .\templates\novels\novel_list.html:53
+msgid "Recently updated"
+msgstr "最近の更新"
+
+#: .\templates\novels\home.html:38 .\templates\novels\home.html:44
+msgid "See all"
+msgstr "すべて見る"
+
+#: .\templates\novels\home.html:40
+msgid "No novels yet. Be the first one!"
+msgstr "作品はまだありません。最初の一人になりましょう！"
+
+#: .\templates\novels\home.html:43 .\templates\novels\novel_list.html:55
+#: .\templates\novels\ranking.html:7
+msgid "Most favorited"
+msgstr "お気に入り数が多い"
+
+#: .\templates\novels\home.html:52
+msgid "Trending"
+msgstr "人気"
+
+#: .\templates\novels\home.html:53
+msgid "Full list"
+msgstr "全ランキング"
+
+#: .\templates\novels\home.html:62
+#| msgid "No favorites yet."
+msgid "No rankings yet."
+msgstr "ランキングデータはまだありません。"
+
+#: .\templates\novels\home.html:67
+msgid "Become an author"
+msgstr "作者になる"
+
+#: .\templates\novels\home.html:68
+msgid "Anyone can publish. Create your novel and add chapters in minutes."
+msgstr "誰でも作品を公開できます。数分で作品を作成し、エピソードを追加できます。"
+
+#: .\templates\novels\my_novels.html:9 .\templates\novels\novel_form.html:4
+#: .\templates\novels\novel_form.html:9
+msgid "New novel"
+msgstr "新しい作品"
+
+#: .\templates\novels\my_novels.html:21
+msgid "Updated"
+msgstr "更新日時"
+
+#: .\templates\novels\my_novels.html:22
+msgid "Actions"
+msgstr "操作"
+
+#: .\templates\novels\my_novels.html:35
+msgid "Unpublished"
+msgstr "非公開"
+
+#: .\templates\novels\my_novels.html:42
+#: .\templates\novels\novel_detail.html:136
+msgid "Edit"
+msgstr "編集"
+
+#: .\templates\novels\my_novels.html:46 .\templates\novels\novel_detail.html:63
+msgid "Unpublish"
+msgstr "非公開にする"
+
+#: .\templates\novels\my_novels.html:46 .\templates\novels\novel_detail.html:63
+#: .\templates\novels\novel_detail.html:139
+msgid "Publish"
+msgstr "公開"
+
+#: .\templates\novels\my_novels.html:50
+msgid "Delete this novel permanently?"
+msgstr "この作品を完全に削除しますか？"
+
+#: .\templates\novels\my_novels.html:64
+msgid "You have no novels yet."
+msgstr "作品はまだありません。"
+
+#: .\templates\novels\my_novels.html:65
+msgid "Create your first novel"
+msgstr "最初の作品を作成"
+
+#: .\templates\novels\novel_detail.html:8
+msgid "This novel is not published yet. Only you and administrators can see it."
+msgstr "この作品はまだ公開されていません。あなたと管理者だけが閲覧できます。"
+
+#: .\templates\novels\novel_detail.html:22
+msgid "Continue reading"
+msgstr "続きを読む"
+
+#: .\templates\novels\novel_detail.html:26
+#| msgid "Start writing"
+msgid "Start reading"
+msgstr "読み始める"
+
+#: .\templates\novels\novel_detail.html:34
+#| msgid "Favorite"
+msgid "Favorited"
+msgstr "お気に入り済み"
+
+#: .\templates\novels\novel_detail.html:34
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+#: .\templates\novels\novel_detail.html:50 .\templates\novels\novel_form.html:4
+#: .\templates\novels\novel_form.html:9
+msgid "Edit novel"
+msgstr "作品を編集"
+
+#: .\templates\novels\novel_detail.html:51
+#: .\templates\novels\outline_list.html:3
+msgid "Outline"
+msgstr "プロット"
+
+#: .\templates\novels\novel_detail.html:52
+msgid "Add volume"
+msgstr "巻を追加"
+
+#: .\templates\novels\novel_detail.html:56
+msgid "Volume title"
+msgstr "巻タイトル"
+
+#: .\templates\novels\novel_detail.html:57
+#: .\templates\novels\outline_list.html:12
+msgid "Add"
+msgstr "追加"
+
+#: .\templates\novels\novel_detail.html:67
+msgid "Delete this novel permanently? This cannot be undone."
+msgstr "この作品を完全に削除しますか？この操作は取り消せません。"
+
+#: .\templates\novels\novel_detail.html:69
+msgid "Delete novel"
+msgstr "作品を削除"
+
+#: .\templates\novels\novel_detail.html:81
+msgid "by"
+msgstr "作"
+
+#: .\templates\novels\novel_detail.html:106
+msgid "Your rating"
+msgstr "あなたの評価"
+
+#: .\templates\novels\novel_detail.html:131
+msgid "Move up"
+msgstr "上へ移動"
+
+#: .\templates\novels\novel_detail.html:134
+msgid "Move down"
+msgstr "下へ移動"
+
+#: .\templates\novels\novel_detail.html:143
+msgid "Delete this chapter?"
+msgstr "このエピソードを削除しますか？"
+
+#: .\templates\novels\novel_detail.html:152 .\templates\novels\toc.html:38
+msgid "No chapters yet."
+msgstr "エピソードはまだありません。"
+
+#: .\templates\novels\novel_detail.html:157
+#| msgid "Create your first novel"
+msgid "Report this novel"
+msgstr "この作品を通報"
+
+#: .\templates\novels\novel_list.html:9
+#| msgid "Filter"
+msgid "Filters"
+msgstr "絞り込み"
+
+#: .\templates\novels\novel_list.html:16
+msgid "Title, summary or author"
+msgstr "タイトル、あらすじ、作者"
+
+#: .\templates\novels\novel_list.html:21
+msgid "All categories"
+msgstr "すべてのカテゴリー"
+
+#: .\templates\novels\novel_list.html:32
+#| msgid "Status"
+msgid "Any status"
+msgstr "すべての状態"
+
+#: .\templates\novels\novel_list.html:40
+msgid "Any tag"
+msgstr "すべてのタグ"
+
+#: .\templates\novels\novel_list.html:47
+msgid "Min words"
+msgstr "最小文字数"
+
+#: .\templates\novels\novel_list.html:51
+msgid "Sort by"
+msgstr "並び順"
+
+#: .\templates\novels\novel_list.html:54 .\templates\novels\ranking.html:11
+msgid "Newest"
+msgstr "新着順"
+
+#: .\templates\novels\novel_list.html:56 .\templates\novels\ranking.html:8
+#| msgid "Most favorited"
+msgid "Most viewed"
+msgstr "閲覧数順"
+
+#: .\templates\novels\novel_list.html:57 .\templates\novels\ranking.html:9
+#| msgid "Updated"
+msgid "Top rated"
+msgstr "評価順"
+
+#: .\templates\novels\novel_list.html:58
+msgid "Title (A-Z)"
+msgstr "タイトル（A-Z）"
+
+#: .\templates\novels\novel_list.html:62
+msgid "Filter"
+msgstr "絞り込む"
+
+#: .\templates\novels\novel_list.html:68
+#| msgid "%(counter)s result for \"%(query)s\""
+#| msgid_plural "%(counter)s results for \"%(query)s\""
+msgid "%(counter)s result"
+msgstr[0] "%(counter)s 件"
+
+#: .\templates\novels\novel_list.html:73
+msgid "No novels match your filters."
+msgstr "条件に一致する作品はありません。"
+
+#: .\templates\novels\outline_list.html:6
+msgid "Writing workspace"
+msgstr "執筆ワークスペース"
+
+#: .\templates\novels\outline_list.html:11
+msgid "Notes"
+msgstr "メモ"
+
+#: .\templates\novels\outline_list.html:21
+#| msgid "No favorites yet."
+msgid "No outline items yet."
+msgstr "プロット項目はまだありません。"
+
+#: .\templates\novels\ranking.html:10
+msgid "Most discussed"
+msgstr "討論が多い"
+
+#: .\templates\novels\ranking.html:33
+msgid "Nothing to rank yet."
+msgstr "ランキングできるデータがまだありません。"
+
+#: .\templates\novels\recent.html:3 .\templates\novels\recent.html:6
+#| msgid "Recently updated"
+msgid "Recent updates"
+msgstr "最近の更新"
+
+#: .\templates\novels\recent.html:7
+#| msgid "Chapter updated."
+msgid "%(n)s chapter updated today"
+msgstr[0] "本日 %(n)s 件のエピソードが更新されました"
+
+#: .\templates\novels\recent.html:20
+#| msgid "No chapters yet."
+msgid "No updates yet."
+msgstr "更新はまだありません。"
+
+#: .\templates\novels\toc.html:6
+msgid "Table of contents"
+msgstr "目次"
+
+#: .\templates\novels\toc.html:23
+#| msgid "Save chapter"
+msgid "Unassigned chapters"
+msgstr "巻未分類のエピソード"
+
+#, python-format
+
+#: interaction (discussion board / translation)
+msgid "Discussions"
+msgstr "掲示板"
+
+msgid "Discussion board"
+msgstr "掲示板"
+
+msgid "New discussion"
+msgstr "新しいスレッド"
+
+msgid "Discussion title"
+msgstr "スレッドタイトル"
+
+msgid "Share your thoughts..."
+msgstr "あなたの考えを共有しましょう…"
+
+msgid "Post discussion"
+msgstr "スレッドを投稿"
+
+msgid "Discussion posted."
+msgstr "スレッドを投稿しました。"
+
+msgid "Discussion deleted."
+msgstr "スレッドを削除しました。"
+
+msgid "Discussion not found."
+msgstr "スレッドが見つかりません。"
+
+msgid "Delete this discussion?"
+msgstr "このスレッドを削除しますか？"
+
+msgid "You are not allowed to delete this post."
+msgstr "この投稿を削除する権限がありません。"
+
+msgid "All novels"
+msgstr "すべての作品"
+
+msgid "Filter by novel"
+msgstr "作品で絞り込む"
+
+msgid "No discussions yet. Start the first one!"
+msgstr "スレッドはまだありません。最初のスレッドを立てましょう！"
+
+msgid "Replies"
+msgstr "返信"
+
+msgid "No replies yet."
+msgstr "返信はまだありません。"
+
+msgid "Reply posted."
+msgstr "返信を投稿しました。"
+
+msgid "Please check your reply and try again."
+msgstr "返信内容を確認して、もう一度お試しください。"
+
+msgid "Reply cannot be empty."
+msgstr "返信を入力してください。"
+
+msgid "Body cannot be empty."
+msgstr "本文を入力してください。"
+
+msgid "Title cannot be empty."
+msgstr "タイトルを入力してください。"
+
+msgid "The discussion no longer exists."
+msgstr "このスレッドは既に存在しません。"
+
+msgid "The reply you replied to no longer exists."
+msgstr "返信先のコメントは既に存在しません。"
+
+msgid "The selected chapter does not belong to the selected novel."
+msgstr "選択したエピソードは選択した作品に含まれていません。"
+
+msgid "Log in to post"
+msgstr "ログインして投稿"
+
+msgid "to reply."
+msgstr "と返信できます。"
+
+msgid "Report this post"
+msgstr "この投稿を通報"
+
+msgid "Reason for reporting"
+msgstr "通報理由"
+
+msgid "Translate"
+msgstr "翻訳"
+
+msgid "Hide translation"
+msgstr "翻訳を隠す"
+
+msgid "Translation failed."
+msgstr "翻訳に失敗しました。"
+
+msgid "%(user)s replied to your comment on \"%(novel)s\"."
+msgstr "%(user)s が『%(novel)s』へのあなたのコメントに返信しました。"
+
+msgid "%(user)s replied in \"%(title)s\"."
+msgstr "%(user)s が「%(title)s」で返信しました。"

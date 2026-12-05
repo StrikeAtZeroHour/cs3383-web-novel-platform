@@ -12,8 +12,9 @@ from .models import Comment, Discussion, DiscussionReply, Rating
 class CommentForm(forms.ModelForm):
     """Create a comment or a reply (D3, D6).
 
-    Replies are limited to one level: the parent comment must itself be a
-    top-level comment. The rule lives here so it can be unit tested (G3).
+    Replies may nest to any depth: `parent_id` points at the comment being
+    answered and the parent is only validated to exist and be active. The
+    rule lives here so it can be unit tested (G3).
     """
 
     parent_id = forms.IntegerField(

@@ -134,11 +134,14 @@ LANGUAGE_CODE = 'en'
 
 # UI languages. `zh-hant` is Django's language code; the catalogue directory
 # on disk is `locale/zh_Hant` because Django looks it up with to_locale().
-# Chinese labels for interface text and category names live in
-# locale/zh_Hant/LC_MESSAGES/django.po (compiled to django.mo).
+# Interface text (and category names) for every language lives in
+# locale/<code>/LC_MESSAGES/django.po, compiled to django.mo with
+# `python -m tools.compile_po` (no GNU gettext needed on Windows).
 LANGUAGES = [
     ('en', _('English')),
     ('zh-hant', _('Traditional Chinese')),
+    ('ja', _('Japanese')),
+    ('ru', _('Russian')),
 ]
 
 LOCALE_PATHS = [

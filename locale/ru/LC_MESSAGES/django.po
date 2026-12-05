@@ -1,0 +1,1325 @@
+# Russian (ru) translation of the Inkwell UI.
+# Copyright (C) 2026 CS3383 Project Team
+# This file is distributed under the same license as the PACKAGE package.
+# CS3383 Project Team, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Inkwell 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:53+0800\n"
+"PO-Revision-Date: 2026-12-05 12:00+0800\n"
+"Last-Translator: CS3383 Project Team\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+
+#: .\accounts\forms.py:15
+msgid "Email"
+msgstr "Эл. почта"
+
+#: .\accounts\forms.py:17
+msgid "Optional. Never shown publicly."
+msgstr "Необязательно. Никогда не отображается публично."
+
+#: .\accounts\models.py:32
+msgid "Nickname"
+msgstr "Псевдоним"
+
+#: .\accounts\models.py:33
+msgid "Bio"
+msgstr "О себе"
+
+#: .\accounts\models.py:35
+msgid "Avatar"
+msgstr "Аватар"
+
+#: .\accounts\models.py:40 .\templates\accounts\profile.html:34
+msgid "Email verified"
+msgstr "Почта подтверждена"
+
+#: .\accounts\models.py:41 .\interaction\models.py:27
+#: .\interaction\models.py:130 .\interaction\models.py:170
+#: .\interaction\models.py:210 .\interaction\models.py:234
+#: .\interaction\models.py:280 .\novels\models.py:96 .\novels\models.py:197
+msgid "Created at"
+msgstr "Создано"
+
+#: .\accounts\models.py:42 .\interaction\models.py:69
+#: .\interaction\models.py:171 .\novels\models.py:97
+msgid "Updated at"
+msgstr "Обновлено"
+
+#: .\accounts\models.py:45
+msgid "Profile"
+msgstr "Профиль"
+
+#: .\accounts\models.py:46
+msgid "Profiles"
+msgstr "Профили"
+
+#: .\accounts\views.py:25
+msgid "Welcome! Your account has been created."
+msgstr "Добро пожаловать! Ваш аккаунт создан."
+
+#: .\accounts\views.py:88
+msgid "Profile updated."
+msgstr "Профиль обновлён."
+
+#: .\accounts\views.py:107
+msgid "Email verified."
+msgstr "Эл. почта подтверждена."
+
+#: .\config\settings.py:140
+msgid "English"
+msgstr "English"
+
+#: .\config\settings.py:141
+msgid "Traditional Chinese"
+msgstr "繁體中文"
+
+#: .\interaction\admin.py:27 .\interaction\models.py:121 .\novels\models.py:188
+msgid "Content"
+msgstr "Содержание"
+
+#: .\interaction\admin.py:31
+msgid "Takedown selected comments (hide)"
+msgstr "Скрыть выбранные комментарии"
+
+#: .\interaction\admin.py:34
+#, python-format
+msgid "%(count)s comment(s) hidden."
+msgstr "Скрыто комментариев: %(count)s."
+
+#: .\interaction\admin.py:36
+msgid "Restore selected comments"
+msgstr "Восстановить выбранные комментарии"
+
+#: .\interaction\admin.py:39
+#, python-format
+msgid "%(count)s comment(s) restored."
+msgstr "Восстановлено комментариев: %(count)s."
+
+#: .\interaction\forms.py:27 .\templates\novels\chapter_read.html:56
+msgid "Write a comment..."
+msgstr "Напишите комментарий…"
+
+#: .\interaction\forms.py:34
+msgid "Comment cannot be empty."
+msgstr "Комментарий не может быть пустым."
+
+#: .\interaction\forms.py:46
+msgid "The comment you replied to no longer exists."
+msgstr "Комментарий, на который вы отвечали, больше не существует."
+
+#: .\interaction\forms.py:55 .\interaction\models.py:167
+msgid "Score"
+msgstr "Оценка"
+
+#: .\interaction\models.py:19 .\interaction\models.py:55
+#: .\interaction\models.py:105 .\interaction\models.py:158
+msgid "User"
+msgstr "Пользователь"
+
+#: .\interaction\models.py:25 .\interaction\models.py:61
+#: .\interaction\models.py:164 .\interaction\models.py:298
+#: .\novels\models.py:102 .\novels\models.py:140 .\novels\models.py:177
+msgid "Novel"
+msgstr "Роман"
+
+#: .\interaction\models.py:30
+msgid "Favorite"
+msgstr "Избранное"
+
+#: .\interaction\models.py:31 .\templates\novels\dashboard.html:11
+msgid "Favorites"
+msgstr "Избранное"
+
+#: .\interaction\models.py:67 .\interaction\models.py:111
+#: .\novels\models.py:207 .\templates\novels\chapter_form.html:4
+#: .\templates\novels\chapter_form.html:11
+#: .\templates\novels\chapter_read.html:37
+#: .\templates\novels\novel_detail.html:22
+msgid "Chapter"
+msgstr "Глава"
+
+#: .\interaction\models.py:72 .\interaction\models.py:73
+msgid "Reading progress"
+msgstr "Прогресс чтения"
+
+#: .\interaction\models.py:119
+msgid "Reply to"
+msgstr "Ответ на"
+
+#: .\interaction\models.py:122 .\novels\models.py:190
+msgid "Active"
+msgstr "Активно"
+
+#: .\interaction\models.py:123 .\templates\novels\chapter_read.html:71
+msgid "Spoiler"
+msgstr "Спойлер"
+
+#: .\interaction\models.py:128
+msgid "Likes"
+msgstr "Лайки"
+
+#: .\interaction\models.py:135 .\templates\novels\chapter_read.html:54
+msgid "Comment"
+msgstr "Комментарий"
+
+#: .\interaction\models.py:136 .\templates\novels\chapter_read.html:49
+#: .\templates\novels\dashboard.html:12
+msgid "Comments"
+msgstr "Комментарии"
+
+#: .\interaction\models.py:174
+msgid "Rating"
+msgstr "Рейтинг"
+
+#: .\interaction\models.py:175
+msgid "Ratings"
+msgstr "Рейтинги"
+
+#: .\interaction\models.py:190 .\interaction\views.py:111
+msgid "Score must be between 1 and 5."
+msgstr "Оценка должна быть от 1 до 5."
+
+#: .\interaction\models.py:197 .\templates\novels\chapter_read.html:118
+msgid "Reply"
+msgstr "Ответ"
+
+#: .\interaction\models.py:198
+#| msgid "Next chapter"
+msgid "New chapter"
+msgstr "Новая глава"
+
+#: .\interaction\models.py:204
+msgid "Recipient"
+msgstr "Получатель"
+
+#: .\interaction\models.py:206
+msgid "Kind"
+msgstr "Тип"
+
+#: .\interaction\models.py:207
+msgid "Message"
+msgstr "Сообщение"
+
+#: .\interaction\models.py:208
+msgid "URL"
+msgstr "URL"
+
+#: .\interaction\models.py:209
+msgid "Read"
+msgstr "Прочитано"
+
+#: .\interaction\models.py:213
+msgid "Notification"
+msgstr "Уведомление"
+
+#: .\interaction\models.py:214 .\templates\base.html:44
+#: .\templates\interaction\notifications.html:3
+#: .\templates\interaction\notifications.html:6
+#| msgid "Actions"
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: .\interaction\models.py:237 .\templates\accounts\profile.html:40
+msgid "Follow"
+msgstr "Подписаться"
+
+#: .\interaction\models.py:238
+msgid "Follows"
+msgstr "Подписки"
+
+#: .\interaction\models.py:254
+msgid "Open"
+msgstr "Открыто"
+
+#: .\interaction\models.py:255
+msgid "Resolved"
+msgstr "Решено"
+
+#: .\interaction\models.py:256
+msgid "Rejected"
+msgstr "Отклонено"
+
+#: .\interaction\models.py:277 .\templates\novels\novel_detail.html:160
+msgid "Reason"
+msgstr "Причина"
+
+#: .\interaction\models.py:279 .\novels\models.py:86
+#: .\templates\novels\my_novels.html:20 .\templates\novels\novel_list.html:30
+msgid "Status"
+msgstr "Статус"
+
+#: .\interaction\models.py:283 .\templates\novels\novel_detail.html:161
+msgid "Report"
+msgstr "Жалоба"
+
+#: .\interaction\models.py:284
+msgid "Reports"
+msgstr "Жалобы"
+
+#: .\interaction\models.py:300 .\novels\models.py:77 .\novels\models.py:142
+#: .\templates\novels\dashboard.html:9 .\templates\novels\my_novels.html:17
+#: .\templates\novels\outline_list.html:10
+msgid "Title"
+msgstr "Название"
+
+#: .\interaction\models.py:301
+msgid "Body"
+msgstr "Текст"
+
+#: .\interaction\models.py:302 .\novels\models.py:143 .\novels\models.py:189
+msgid "Order"
+msgstr "Порядок"
+
+#: .\interaction\models.py:305
+msgid "Outline item"
+msgstr "Пункт плана"
+
+#: .\interaction\models.py:306
+msgid "Outline items"
+msgstr "Пункты плана"
+
+#: .\interaction\views.py:27 .\interaction\views.py:107 .\novels\views.py:112
+#: .\novels\views.py:152 .\novels\views.py:410
+msgid "Novel not found."
+msgstr "Роман не найден."
+
+#: .\interaction\views.py:32
+msgid "Removed from favorites."
+msgstr "Удалено из избранного."
+
+#: .\interaction\views.py:35
+msgid "Added to favorites."
+msgstr "Добавлено в избранное."
+
+#: .\interaction\views.py:67
+msgid "Comment posted."
+msgstr "Комментарий опубликован."
+
+#: .\interaction\views.py:72
+msgid "Please check your comment and try again."
+msgstr "Проверьте комментарий и повторите попытку."
+
+#: .\interaction\views.py:83
+msgid "You are not allowed to delete this comment."
+msgstr "У вас нет прав на удаление этого комментария."
+
+#: .\interaction\views.py:90
+msgid "Comment deleted."
+msgstr "Комментарий удалён."
+
+#: .\interaction\views.py:124
+msgid "Rating saved."
+msgstr "Оценка сохранена."
+
+#: .\interaction\views.py:159
+msgid "You cannot follow yourself."
+msgstr "Нельзя подписаться на самого себя."
+
+#: .\interaction\views.py:201
+msgid "Report submitted."
+msgstr "Жалоба отправлена."
+
+#: .\novels\admin.py:15 .\novels\models.py:103
+msgid "Novels"
+msgstr "Романы"
+
+#: .\novels\admin.py:41
+msgid "Takedown selected novels (unpublish)"
+msgstr "Снять выбранные романы с публикации"
+
+#: .\novels\admin.py:47
+#, python-format
+msgid "%(count)s novel(s) taken down."
+msgstr "Снято с публикации романов: %(count)s."
+
+#: .\novels\admin.py:49
+msgid "Restore selected novels (publish)"
+msgstr "Восстановить выбранные романы при публикации"
+
+#: .\novels\admin.py:55
+#, python-format
+msgid "%(count)s novel(s) restored."
+msgstr "Восстановлено романов: %(count)s."
+
+#: .\novels\admin.py:66
+msgid "Takedown selected chapters (hide)"
+msgstr "Скрыть выбранные главы"
+
+#: .\novels\admin.py:69
+#, python-format
+msgid "%(count)s chapter(s) hidden."
+msgstr "Скрыто глав: %(count)s."
+
+#: .\novels\admin.py:71
+msgid "Restore selected chapters"
+msgstr "Восстановить выбранные главы"
+
+#: .\novels\admin.py:74
+#, python-format
+msgid "%(count)s chapter(s) restored."
+msgstr "Восстановлено глав: %(count)s."
+
+#: .\novels\forms.py:25
+msgid "Select a category"
+msgstr "Выберите категорию"
+
+#: .\novels\management\commands\seed_demo.py:21
+#: .\novels\management\commands\seed_demo.py:33
+msgid "Fantasy"
+msgstr "Фэнтези"
+
+#: .\novels\management\commands\seed_demo.py:22
+#: .\novels\management\commands\seed_demo.py:44
+msgid "Science Fiction"
+msgstr "Научная фантастика"
+
+#: .\novels\management\commands\seed_demo.py:23
+#: .\novels\management\commands\seed_demo.py:54
+msgid "Mystery"
+msgstr "Детектив"
+
+#: .\novels\management\commands\seed_demo.py:24
+msgid "Romance"
+msgstr "Романтика"
+
+#: .\novels\management\commands\seed_demo.py:25
+msgid "Urban"
+msgstr "Современная проза"
+
+#: .\novels\management\commands\seed_demo.py:26
+msgid "Historical"
+msgstr "Исторический"
+
+#: .\novels\models.py:21 .\novels\models.py:40
+msgid "Name"
+msgstr "Название"
+
+#: .\novels\models.py:24 .\novels\models.py:75
+#: .\templates\novels\my_novels.html:18 .\templates\novels\novel_list.html:19
+msgid "Category"
+msgstr "Категория"
+
+#: .\novels\models.py:25
+msgid "Categories"
+msgstr "Категории"
+
+#: .\novels\models.py:43 .\templates\novels\novel_list.html:38
+msgid "Tag"
+msgstr "Тег"
+
+#: .\novels\models.py:44 .\novels\models.py:93
+msgid "Tags"
+msgstr "Теги"
+
+#: .\novels\models.py:62 .\templates\novels\_novel_grid.html:14
+#: .\templates\novels\novel_detail.html:85
+#: .\templates\novels\novel_list.html:33
+msgid "Ongoing"
+msgstr "В процессе"
+
+#: .\novels\models.py:63 .\templates\novels\_novel_grid.html:14
+#: .\templates\novels\novel_detail.html:85
+#: .\templates\novels\novel_list.html:34
+msgid "Completed"
+msgstr "Завершён"
+
+#: .\novels\models.py:69
+msgid "Author"
+msgstr "Автор"
+
+#: .\novels\models.py:79
+msgid "Cover"
+msgstr "Обложка"
+
+#: .\novels\models.py:84
+msgid "Summary"
+msgstr "Описание"
+
+#: .\novels\models.py:91 .\templates\novels\my_novels.html:33
+msgid "Published"
+msgstr "Опубликовано"
+
+#: .\novels\models.py:94 .\novels\models.py:195
+msgid "View count"
+msgstr "Просмотры"
+
+#: .\novels\models.py:95 .\novels\models.py:196
+msgid "Word count"
+msgstr "Количество слов"
+
+#: .\novels\models.py:146 .\novels\models.py:185 .\templates\novels\toc.html:10
+msgid "Volume"
+msgstr "Том"
+
+#: .\novels\models.py:147
+msgid "Volumes"
+msgstr "Тома"
+
+#: .\novels\models.py:187
+msgid "Chapter title"
+msgstr "Название главы"
+
+#: .\novels\models.py:191 .\templates\novels\novel_detail.html:126
+#: .\templates\novels\novel_detail.html:139 .\templates\novels\toc.html:34
+msgid "Draft"
+msgstr "Черновик"
+
+#: .\novels\models.py:193
+msgid "Scheduled at"
+msgstr "Запланировано на"
+
+#: .\novels\models.py:194
+msgid "If set in the future, the chapter is hidden until then."
+msgstr "Если указать будущую дату, глава будет скрыта до этого момента."
+
+#: .\novels\models.py:199
+msgid "Published at"
+msgstr "Создано"
+
+#: .\novels\models.py:201
+msgid "Creation time. Chapters have no draft state."
+msgstr "Время создания. У глав нет черновиков."
+
+#: .\novels\models.py:208 .\templates\novels\my_novels.html:19
+#: .\templates\novels\novel_detail.html:117 .\templates\novels\toc.html:25
+msgid "Chapters"
+msgstr "Главы"
+
+#: .\novels\views.py:221
+msgid "Novel created. Publish it when ready."
+msgstr "Роман создан. Опубликуйте его, когда будете готовы."
+
+#: .\novels\views.py:234 .\novels\views.py:288 .\novels\views.py:313
+#: .\novels\views.py:339 .\novels\views.py:353 .\novels\views.py:443
+#: .\novels\views.py:455 .\novels\views.py:473 .\novels\views.py:490
+msgid "You are not allowed to edit this novel."
+msgstr "У вас нет прав на редактирование этого романа."
+
+#: .\novels\views.py:240
+msgid "Novel updated."
+msgstr "Роман обновлён."
+
+#: .\novels\views.py:256
+msgid "You are not allowed to delete this novel."
+msgstr "У вас нет прав на удаление этого романа."
+
+#: .\novels\views.py:259
+msgid "Novel deleted."
+msgstr "Роман удалён."
+
+#: .\novels\views.py:269
+msgid "You are not allowed to publish this novel."
+msgstr "У вас нет прав на публикацию этого романа."
+
+#: .\novels\views.py:273
+msgid "Novel unpublished."
+msgstr "Роман снят с публикации."
+
+#: .\novels\views.py:276
+msgid "Novel published."
+msgstr "Роман опубликован."
+
+#: .\novels\views.py:300
+msgid "Chapter added."
+msgstr "Глава добавлена."
+
+#: .\novels\views.py:321
+msgid "Chapter updated."
+msgstr "Глава обновлена."
+
+#: .\novels\views.py:343
+msgid "Chapter deleted."
+msgstr "Глава удалена."
+
+#: .\novels\views.py:365
+msgid "Chapter order updated."
+msgstr "Порядок глав обновлён."
+
+#: .\novels\views.py:461
+msgid "Outline item added."
+msgstr "Пункт плана добавлен."
+
+#: .\novels\views.py:478
+msgid "Volume added."
+msgstr "Том добавлен."
+
+#: .\novels\views.py:494
+#| msgid "Chapter updated."
+msgid "Chapter visibility updated."
+msgstr "Видимость главы обновлена."
+
+#: .\templates\accounts\login.html:4 .\templates\accounts\login.html:9
+#: .\templates\accounts\login.html:29 .\templates\accounts\register.html:29
+#: .\templates\base.html:73 .\templates\novels\chapter_read.html:61
+msgid "Log in"
+msgstr "Войти"
+
+#: .\templates\accounts\login.html:18
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: .\templates\accounts\login.html:22
+msgid "Password"
+msgstr "Пароль"
+
+#: .\templates\accounts\login.html:26
+msgid "Please enter a correct username and password."
+msgstr "Введите правильные имя пользователя и пароль."
+
+#: .\templates\accounts\login.html:32
+msgid "No account yet?"
+msgstr "Ещё нет аккаунта?"
+
+#: .\templates\accounts\login.html:33 .\templates\accounts\register.html:4
+#: .\templates\accounts\register.html:25 .\templates\base.html:74
+msgid "Sign up"
+msgstr "Регистрация"
+
+#: .\templates\accounts\password_change.html:4
+#: .\templates\accounts\password_change.html:9
+#: .\templates\accounts\password_change.html:25
+#: .\templates\accounts\password_change_done.html:4
+#: .\templates\accounts\password_change_done.html:9
+#: .\templates\accounts\profile.html:30
+msgid "Change password"
+msgstr "Изменить пароль"
+
+#: .\templates\accounts\password_change.html:26
+#: .\templates\accounts\profile_edit.html:25
+#: .\templates\novels\chapter_form.html:32
+#: .\templates\novels\novel_form.html:29
+msgid "Cancel"
+msgstr "Отмена"
+
+#: .\templates\accounts\password_change_done.html:10
+msgid "Your password has been changed."
+msgstr "Ваш пароль изменён."
+
+#: .\templates\accounts\password_change_done.html:11
+msgid "Back to profile"
+msgstr "Вернуться в профиль"
+
+#: .\templates\accounts\password_reset.html:3
+#: .\templates\accounts\password_reset.html:5
+#| msgid "Change password"
+msgid "Reset password"
+msgstr "Сбросить пароль"
+
+#: .\templates\accounts\password_reset.html:9
+msgid "Send reset link"
+msgstr "Отправить ссылку"
+
+#: .\templates\accounts\password_reset_confirm.html:3
+#: .\templates\accounts\password_reset_confirm.html:5
+#| msgid "Change password"
+msgid "Set new password"
+msgstr "Задать новый пароль"
+
+#: .\templates\accounts\password_reset_confirm.html:9
+#| msgid "Change password"
+msgid "Save new password"
+msgstr "Сохранить новый пароль"
+
+#: .\templates\accounts\password_reset_done.html:3
+msgid "Reset link sent"
+msgstr "Ссылка для сброса отправлена"
+
+#: .\templates\accounts\password_reset_done.html:5
+msgid "Check your inbox"
+msgstr "Проверьте почту"
+
+#: .\templates\accounts\password_reset_done.html:6
+msgid "If an account exists for that email, a reset link has been sent."
+msgstr "Если аккаунт с такой почтой существует, ссылка для сброса уже отправлена."
+
+#: .\templates\accounts\password_reset_email.txt:2
+msgid "You requested a password reset."
+msgstr "Вы запросили сброс пароля."
+
+#: .\templates\accounts\profile.html:25
+msgid "followers"
+msgstr "подписчиков"
+
+#: .\templates\accounts\profile.html:26
+msgid "following"
+msgstr "подписок"
+
+#: .\templates\accounts\profile.html:29
+#: .\templates\accounts\profile_edit.html:4
+#: .\templates\accounts\profile_edit.html:9
+msgid "Edit profile"
+msgstr "Редактировать профиль"
+
+#: .\templates\accounts\profile.html:32
+msgid "Verify email"
+msgstr "Подтвердить почту"
+
+#: .\templates\accounts\profile.html:40
+msgid "Unfollow"
+msgstr "Отписаться"
+
+#: .\templates\accounts\profile.html:50 .\templates\base.html:56
+#: .\templates\novels\my_novels.html:4 .\templates\novels\my_novels.html:8
+msgid "My novels"
+msgstr "Мои романы"
+
+#: .\templates\accounts\profile.html:51 .\templates\base.html:58
+#: .\templates\interaction\my_favorites.html:4
+#: .\templates\interaction\my_favorites.html:8
+msgid "My favorites"
+msgstr "Моё избранное"
+
+#: .\templates\accounts\profile.html:64 .\templates\novels\home.html:46
+msgid "No favorites yet."
+msgstr "В избранном пока пусто."
+
+#: .\templates\accounts\profile.html:67 .\templates\accounts\profile.html:71
+msgid "No published novels yet."
+msgstr "Опубликованных романов пока нет."
+
+#: .\templates\accounts\profile.html:70
+msgid "Published novels"
+msgstr "Опубликованные романы"
+
+#: .\templates\accounts\profile_edit.html:24
+#: .\templates\novels\novel_detail.html:112
+#: .\templates\novels\novel_form.html:28
+msgid "Save"
+msgstr "Сохранить"
+
+#: .\templates\accounts\register.html:9
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+#: .\templates\accounts\register.html:28
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+#: .\templates\base.html:7 .\templates\novels\home.html:4
+msgid "Inkwell"
+msgstr "Inkwell"
+
+#: .\templates\base.html:26
+msgid "Toggle navigation"
+msgstr "Открыть меню"
+
+#: .\templates\base.html:32
+#| msgid "Title, summary or author"
+msgid "Search title or author"
+msgstr "Поиск по названию или автору"
+
+#: .\templates\base.html:32 .\templates\novels\novel_list.html:14
+msgid "Search"
+msgstr "Поиск"
+
+#: .\templates\base.html:35
+msgid "Browse"
+msgstr "Обзор"
+
+#: .\templates\base.html:36 .\templates\base.html:113
+#: .\templates\novels\ranking.html:3 .\templates\novels\ranking.html:5
+#| msgid "Ratings"
+msgid "Rankings"
+msgstr "Рейтинги"
+
+#: .\templates\base.html:37 .\templates\base.html:113
+msgid "Recent"
+msgstr "Обновления"
+
+#: .\templates\base.html:41
+msgid "Toggle theme"
+msgstr "Сменить тему"
+
+#: .\templates\base.html:55
+#| msgid "Edit profile"
+msgid "My profile"
+msgstr "Мой профиль"
+
+#: .\templates\base.html:57 .\templates\novels\dashboard.html:3
+msgid "Dashboard"
+msgstr "Панель автора"
+
+#: .\templates\base.html:61
+msgid "Admin"
+msgstr "Администрирование"
+
+#: .\templates\base.html:67
+msgid "Log out"
+msgstr "Выйти"
+
+#: .\templates\base.html:81
+msgid "Language"
+msgstr "Язык"
+
+#: .\templates\base.html:101
+msgid "Close"
+msgstr "Закрыть"
+
+#: .\templates\base.html:112
+msgid "A web novel platform — read, write, share"
+msgstr "Платформа веб-романов — читайте, пишите, делитесь"
+
+#: .\templates\interaction\my_favorites.html:9
+#: .\templates\interaction\my_favorites.html:42 .\templates\novels\home.html:13
+#: .\templates\novels\novel_list.html:4 .\templates\novels\novel_list.html:8
+msgid "Browse novels"
+msgstr "Смотреть романы"
+
+#: .\templates\interaction\my_favorites.html:32
+msgid "Remove"
+msgstr "Убрать"
+
+#: .\templates\interaction\my_favorites.html:41
+msgid "You have no favorites yet."
+msgstr "У вас пока нет избранного."
+
+#: .\templates\interaction\notifications.html:9
+msgid "Mark all read"
+msgstr "Прочитать всё"
+
+#: .\templates\interaction\notifications.html:17
+#| msgid "Newest"
+msgid "New"
+msgstr "Новое"
+
+#: .\templates\interaction\notifications.html:23
+#| msgid "Novel not found."
+msgid "No notifications."
+msgstr "Уведомлений нет."
+
+#: .\templates\novels\_novel_grid.html:33
+#| msgid "Password"
+msgid "words"
+msgstr "слов"
+
+#: .\templates\novels\_pagination.html:3 .\templates\novels\novel_list.html:76
+msgid "Pagination"
+msgstr "Постраничная навигация"
+
+#: .\templates\novels\_pagination.html:6
+#: .\templates\novels\chapter_read.html:136
+#: .\templates\novels\novel_list.html:80
+msgid "Previous"
+msgstr "Назад"
+
+#: .\templates\novels\_pagination.html:10
+#: .\templates\novels\chapter_read.html:32
+#: .\templates\novels\chapter_read.html:140
+#: .\templates\novels\novel_list.html:88
+msgid "Next"
+msgstr "Вперёд"
+
+#: .\templates\novels\chapter_form.html:14
+msgid "Edit chapter"
+msgstr "Редактировать главу"
+
+#: .\templates\novels\chapter_form.html:14 .\templates\novels\my_novels.html:41
+#: .\templates\novels\novel_detail.html:48
+msgid "Add chapter"
+msgstr "Добавить главу"
+
+#: .\templates\novels\chapter_form.html:31
+msgid "Save chapter"
+msgstr "Сохранить главу"
+
+#: .\templates\novels\chapter_read.html:10
+#: .\templates\novels\novel_detail.html:118 .\templates\novels\toc.html:3
+#| msgid "Content"
+msgid "Contents"
+msgstr "Содержание"
+
+#: .\templates\novels\chapter_read.html:12
+msgid "Text"
+msgstr "Текст"
+
+#: .\templates\novels\chapter_read.html:13
+msgid "Font size"
+msgstr "Размер шрифта"
+
+#: .\templates\novels\chapter_read.html:17
+msgid "Line height"
+msgstr "Межстрочный интервал"
+
+#: .\templates\novels\chapter_read.html:21
+msgid "Font family"
+msgstr "Шрифт"
+
+#: .\templates\novels\chapter_read.html:22
+msgid "Serif"
+msgstr "С засечками"
+
+#: .\templates\novels\chapter_read.html:23
+msgid "Sans"
+msgstr "Без засечек"
+
+#: .\templates\novels\chapter_read.html:25
+msgid "Theme"
+msgstr "Тема"
+
+#: .\templates\novels\chapter_read.html:31
+#| msgid "Previous"
+msgid "Prev"
+msgstr "Назад"
+
+#: .\templates\novels\chapter_read.html:42
+msgid "Previous chapter"
+msgstr "Предыдущая глава"
+
+#: .\templates\novels\chapter_read.html:43
+msgid "Next chapter"
+msgstr "Следующая глава"
+
+#: .\templates\novels\chapter_read.html:57
+msgid "Post comment"
+msgstr "Отправить"
+
+#: .\templates\novels\chapter_read.html:61
+msgid "to leave a comment."
+msgstr "чтобы оставить комментарий."
+
+#: .\templates\novels\chapter_read.html:76
+#: .\templates\novels\chapter_read.html:101
+msgid "Like"
+msgstr "Нравится"
+
+#: .\templates\novels\chapter_read.html:83
+#: .\templates\novels\chapter_read.html:106
+#: .\templates\novels\my_novels.html:52
+#: .\templates\novels\novel_detail.html:144
+msgid "Delete"
+msgstr "Удалить"
+
+#: .\templates\novels\chapter_read.html:122
+msgid "Write a reply..."
+msgstr "Напишите ответ…"
+
+#: .\templates\novels\chapter_read.html:123
+msgid "Post reply"
+msgstr "Отправить ответ"
+
+#: .\templates\novels\chapter_read.html:129
+msgid "No comments yet."
+msgstr "Комментариев пока нет."
+
+#: .\templates\novels\chapter_read.html:133
+msgid "Comment pagination"
+msgstr "Страницы комментариев"
+
+#: .\templates\novels\dashboard.html:5
+msgid "Author dashboard"
+msgstr "Панель автора"
+
+#: .\templates\novels\dashboard.html:10
+msgid "Views"
+msgstr "Просмотры"
+
+#: .\templates\novels\dashboard.html:13
+msgid "Words"
+msgstr "Слова"
+
+#: .\templates\novels\dashboard.html:25
+#| msgid "No published novels yet."
+msgid "No novels yet."
+msgstr "Романов пока нет."
+
+#: .\templates\novels\home.html:10
+msgid "Read and write original novels"
+msgstr "Читайте и пишите оригинальные романы"
+
+#: .\templates\novels\home.html:11
+msgid "Everyone can publish. Browse free, favorite, comment, and start writing your own story."
+msgstr "Публиковать может каждый. Читайте бесплатно, добавляйте в избранное, комментируйте и начинайте писать свою историю."
+
+#: .\templates\novels\home.html:15 .\templates\novels\home.html:17
+#: .\templates\novels\home.html:70
+msgid "Start writing"
+msgstr "Начать писать"
+
+#: .\templates\novels\home.html:27
+msgid "All"
+msgstr "Все"
+
+#: .\templates\novels\home.html:37 .\templates\novels\novel_list.html:53
+msgid "Recently updated"
+msgstr "Недавно обновлённые"
+
+#: .\templates\novels\home.html:38 .\templates\novels\home.html:44
+msgid "See all"
+msgstr "Смотреть все"
+
+#: .\templates\novels\home.html:40
+msgid "No novels yet. Be the first one!"
+msgstr "Романов пока нет. Станьте первым!"
+
+#: .\templates\novels\home.html:43 .\templates\novels\novel_list.html:55
+#: .\templates\novels\ranking.html:7
+msgid "Most favorited"
+msgstr "Популярные"
+
+#: .\templates\novels\home.html:52
+msgid "Trending"
+msgstr "В тренде"
+
+#: .\templates\novels\home.html:53
+msgid "Full list"
+msgstr "Полный список"
+
+#: .\templates\novels\home.html:62
+#| msgid "No favorites yet."
+msgid "No rankings yet."
+msgstr "Рейтингов пока нет."
+
+#: .\templates\novels\home.html:67
+msgid "Become an author"
+msgstr "Стать автором"
+
+#: .\templates\novels\home.html:68
+msgid "Anyone can publish. Create your novel and add chapters in minutes."
+msgstr "Публиковать может каждый. Создайте роман и добавьте главы за минуту."
+
+#: .\templates\novels\my_novels.html:9 .\templates\novels\novel_form.html:4
+#: .\templates\novels\novel_form.html:9
+msgid "New novel"
+msgstr "Новый роман"
+
+#: .\templates\novels\my_novels.html:21
+msgid "Updated"
+msgstr "Обновлено"
+
+#: .\templates\novels\my_novels.html:22
+msgid "Actions"
+msgstr "Действия"
+
+#: .\templates\novels\my_novels.html:35
+msgid "Unpublished"
+msgstr "Не опубликован"
+
+#: .\templates\novels\my_novels.html:42
+#: .\templates\novels\novel_detail.html:136
+msgid "Edit"
+msgstr "Изменить"
+
+#: .\templates\novels\my_novels.html:46 .\templates\novels\novel_detail.html:63
+msgid "Unpublish"
+msgstr "Снять с публикации"
+
+#: .\templates\novels\my_novels.html:46 .\templates\novels\novel_detail.html:63
+#: .\templates\novels\novel_detail.html:139
+msgid "Publish"
+msgstr "Опубликовать"
+
+#: .\templates\novels\my_novels.html:50
+msgid "Delete this novel permanently?"
+msgstr "Удалить этот роман навсегда?"
+
+#: .\templates\novels\my_novels.html:64
+msgid "You have no novels yet."
+msgstr "У вас пока нет романов."
+
+#: .\templates\novels\my_novels.html:65
+msgid "Create your first novel"
+msgstr "Создать первый роман"
+
+#: .\templates\novels\novel_detail.html:8
+msgid "This novel is not published yet. Only you and administrators can see it."
+msgstr "Этот роман ещё не опубликован. Его видите только вы и администраторы."
+
+#: .\templates\novels\novel_detail.html:22
+msgid "Continue reading"
+msgstr "Продолжить чтение"
+
+#: .\templates\novels\novel_detail.html:26
+#| msgid "Start writing"
+msgid "Start reading"
+msgstr "Начать читать"
+
+#: .\templates\novels\novel_detail.html:34
+#| msgid "Favorite"
+msgid "Favorited"
+msgstr "В избранном"
+
+#: .\templates\novels\novel_detail.html:34
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+#: .\templates\novels\novel_detail.html:50 .\templates\novels\novel_form.html:4
+#: .\templates\novels\novel_form.html:9
+msgid "Edit novel"
+msgstr "Редактировать роман"
+
+#: .\templates\novels\novel_detail.html:51
+#: .\templates\novels\outline_list.html:3
+msgid "Outline"
+msgstr "План"
+
+#: .\templates\novels\novel_detail.html:52
+msgid "Add volume"
+msgstr "Добавить том"
+
+#: .\templates\novels\novel_detail.html:56
+msgid "Volume title"
+msgstr "Название тома"
+
+#: .\templates\novels\novel_detail.html:57
+#: .\templates\novels\outline_list.html:12
+msgid "Add"
+msgstr "Добавить"
+
+#: .\templates\novels\novel_detail.html:67
+msgid "Delete this novel permanently? This cannot be undone."
+msgstr "Удалить этот роман навсегда? Это действие нельзя отменить."
+
+#: .\templates\novels\novel_detail.html:69
+msgid "Delete novel"
+msgstr "Удалить роман"
+
+#: .\templates\novels\novel_detail.html:81
+msgid "by"
+msgstr "автор"
+
+#: .\templates\novels\novel_detail.html:106
+msgid "Your rating"
+msgstr "Ваша оценка"
+
+#: .\templates\novels\novel_detail.html:131
+msgid "Move up"
+msgstr "Вверх"
+
+#: .\templates\novels\novel_detail.html:134
+msgid "Move down"
+msgstr "Вниз"
+
+#: .\templates\novels\novel_detail.html:143
+msgid "Delete this chapter?"
+msgstr "Удалить эту главу?"
+
+#: .\templates\novels\novel_detail.html:152 .\templates\novels\toc.html:38
+msgid "No chapters yet."
+msgstr "Глав пока нет."
+
+#: .\templates\novels\novel_detail.html:157
+#| msgid "Create your first novel"
+msgid "Report this novel"
+msgstr "Пожаловаться на роман"
+
+#: .\templates\novels\novel_list.html:9
+#| msgid "Filter"
+msgid "Filters"
+msgstr "Фильтры"
+
+#: .\templates\novels\novel_list.html:16
+msgid "Title, summary or author"
+msgstr "Название, описание или автор"
+
+#: .\templates\novels\novel_list.html:21
+msgid "All categories"
+msgstr "Все категории"
+
+#: .\templates\novels\novel_list.html:32
+#| msgid "Status"
+msgid "Any status"
+msgstr "Любой статус"
+
+#: .\templates\novels\novel_list.html:40
+msgid "Any tag"
+msgstr "Любой тег"
+
+#: .\templates\novels\novel_list.html:47
+msgid "Min words"
+msgstr "Мин. слов"
+
+#: .\templates\novels\novel_list.html:51
+msgid "Sort by"
+msgstr "Сортировка"
+
+#: .\templates\novels\novel_list.html:54 .\templates\novels\ranking.html:11
+msgid "Newest"
+msgstr "Новые"
+
+#: .\templates\novels\novel_list.html:56 .\templates\novels\ranking.html:8
+#| msgid "Most favorited"
+msgid "Most viewed"
+msgstr "По просмотрам"
+
+#: .\templates\novels\novel_list.html:57 .\templates\novels\ranking.html:9
+#| msgid "Updated"
+msgid "Top rated"
+msgstr "По рейтингу"
+
+#: .\templates\novels\novel_list.html:58
+msgid "Title (A-Z)"
+msgstr "Название (А-Я)"
+
+#: .\templates\novels\novel_list.html:62
+msgid "Filter"
+msgstr "Применить"
+
+#: .\templates\novels\novel_list.html:68
+#| msgid "%(counter)s result for \"%(query)s\""
+#| msgid_plural "%(counter)s results for \"%(query)s\""
+msgid "%(counter)s result"
+msgstr[0] "Результат: %(counter)s"
+msgstr[1] "Результата: %(counter)s"
+msgstr[2] "Результатов: %(counter)s"
+
+#: .\templates\novels\novel_list.html:73
+msgid "No novels match your filters."
+msgstr "Нет романов, соответствующих фильтрам."
+
+#: .\templates\novels\outline_list.html:6
+msgid "Writing workspace"
+msgstr "Рабочее пространство"
+
+#: .\templates\novels\outline_list.html:11
+msgid "Notes"
+msgstr "Заметки"
+
+#: .\templates\novels\outline_list.html:21
+#| msgid "No favorites yet."
+msgid "No outline items yet."
+msgstr "Пунктов плана пока нет."
+
+#: .\templates\novels\ranking.html:10
+msgid "Most discussed"
+msgstr "Обсуждаемые"
+
+#: .\templates\novels\ranking.html:33
+msgid "Nothing to rank yet."
+msgstr "Пока нечего ранжировать."
+
+#: .\templates\novels\recent.html:3 .\templates\novels\recent.html:6
+#| msgid "Recently updated"
+msgid "Recent updates"
+msgstr "Недавние обновления"
+
+#: .\templates\novels\recent.html:7
+#| msgid "Chapter updated."
+msgid "%(n)s chapter updated today"
+msgstr[0] "Сегодня обновлена %(n)s глава"
+msgstr[1] "Сегодня обновлены %(n)s главы"
+msgstr[2] "Сегодня обновлено %(n)s глав"
+
+#: .\templates\novels\recent.html:20
+#| msgid "No chapters yet."
+msgid "No updates yet."
+msgstr "Обновлений пока нет."
+
+#: .\templates\novels\toc.html:6
+msgid "Table of contents"
+msgstr "Содержание"
+
+#: .\templates\novels\toc.html:23
+#| msgid "Save chapter"
+msgid "Unassigned chapters"
+msgstr "Главы без тома"
+
+#, python-format
+
+#: interaction (discussion board / translation)
+msgid "Discussions"
+msgstr "Обсуждения"
+
+msgid "Discussion board"
+msgstr "Форум"
+
+msgid "New discussion"
+msgstr "Новое обсуждение"
+
+msgid "Discussion title"
+msgstr "Заголовок обсуждения"
+
+msgid "Share your thoughts..."
+msgstr "Поделитесь своими мыслями…"
+
+msgid "Post discussion"
+msgstr "Опубликовать"
+
+msgid "Discussion posted."
+msgstr "Обсуждение опубликовано."
+
+msgid "Discussion deleted."
+msgstr "Обсуждение удалено."
+
+msgid "Discussion not found."
+msgstr "Обсуждение не найдено."
+
+msgid "Delete this discussion?"
+msgstr "Удалить это обсуждение?"
+
+msgid "You are not allowed to delete this post."
+msgstr "У вас нет прав на удаление этого сообщения."
+
+msgid "All novels"
+msgstr "Все романы"
+
+msgid "Filter by novel"
+msgstr "Фильтр по роману"
+
+msgid "No discussions yet. Start the first one!"
+msgstr "Обсуждений пока нет. Начните первое!"
+
+msgid "Replies"
+msgstr "Ответы"
+
+msgid "No replies yet."
+msgstr "Ответов пока нет."
+
+msgid "Reply posted."
+msgstr "Ответ опубликован."
+
+msgid "Please check your reply and try again."
+msgstr "Проверьте ответ и повторите попытку."
+
+msgid "Reply cannot be empty."
+msgstr "Ответ не может быть пустым."
+
+msgid "Body cannot be empty."
+msgstr "Текст не может быть пустым."
+
+msgid "Title cannot be empty."
+msgstr "Заголовок не может быть пустым."
+
+msgid "The discussion no longer exists."
+msgstr "Это обсуждение больше не существует."
+
+msgid "The reply you replied to no longer exists."
+msgstr "Ответ, на который вы отвечали, больше не существует."
+
+msgid "The selected chapter does not belong to the selected novel."
+msgstr "Выбранная глава не относится к выбранному роману."
+
+msgid "Log in to post"
+msgstr "Войдите, чтобы публиковать"
+
+msgid "to reply."
+msgstr "чтобы ответить."
+
+msgid "Report this post"
+msgstr "Пожаловаться на сообщение"
+
+msgid "Reason for reporting"
+msgstr "Причина жалобы"
+
+msgid "Translate"
+msgstr "Перевести"
+
+msgid "Hide translation"
+msgstr "Скрыть перевод"
+
+msgid "Translation failed."
+msgstr "Не удалось перевести."
+
+msgid "%(user)s replied to your comment on \"%(novel)s\"."
+msgstr "%(user)s ответил на ваш комментарий к «%(novel)s»."
+
+msgid "%(user)s replied in \"%(title)s\"."
+msgstr "%(user)s ответил в «%(title)s»."

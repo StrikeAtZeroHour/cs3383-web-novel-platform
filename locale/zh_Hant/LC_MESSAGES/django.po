@@ -1317,3 +1317,9 @@ msgstr "隱藏翻譯"
 
 msgid "Translation failed."
 msgstr "翻譯失敗。"
+
+msgid "%(user)s replied to your comment on \"%(novel)s\"."
+msgstr "%(user)s 回覆了你在《%(novel)s》的留言。"
+
+msgid "%(user)s replied in \"%(title)s\"."
+msgstr "%(user)s 在「%(title)s」中回覆了。"

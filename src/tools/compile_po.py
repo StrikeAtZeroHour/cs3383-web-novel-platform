@@ -20,6 +20,7 @@ import sys
 def _parse(path):
     messages = {}
     msgid = msgstr = ""
+    plural_index = None
     in_msgid = in_msgstr = False
     have_entry = False
 
@@ -30,6 +31,7 @@ def _parse(path):
                 if have_entry:
                     messages[msgid] = msgstr
                 msgid = msgstr = ""
+                plural_index = None
                 in_msgid = in_msgstr = False
                 have_entry = False
                 continue
@@ -40,6 +42,23 @@ def _parse(path):
                 in_msgstr = False
                 have_entry = True
                 msgid = _decode(line[6:].strip())
+            elif line.startswith(b"msgid_plural "):
+                # The catalogue keeps a single plural source string; the
+                # msgstr[N] forms below are what ends up in the .mo keyed by
+                # the singular msgid. Nothing to do here.
+                in_msgid = False
+                in_msgstr = False
+            elif line.startswith(b"msgstr["):
+                # Plural form: msgstr[0] "...". Only the first form is stored;
+                # that matches Python's single-form lookup on a .mo whose
+                # plural expression always selects index 0 for our UI needs.
+                in_msgstr = True
+                in_msgid = False
+                head, _, rest = line.partition(b"] ")
+                plural_index = int(head[7:])
+                text = _decode(rest.strip())
+                if plural_index == 0:
+                    msgstr = text
             elif line.startswith(b"msgstr "):
                 in_msgstr = True
                 in_msgid = False

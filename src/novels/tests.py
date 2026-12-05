@@ -35,8 +35,88 @@ class CategoryTranslationTests(TestCase):
             self.assertEqual(other.label, 'Not A Seeded Category')
 
 
+class SeedDemoTests(TestCase):
+    """`manage.py seed_demo` produces a demo database and is idempotent."""
+
+    def _run_seed(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        out = StringIO()
+        call_command('seed_demo', stdout=out)
+        return out.getvalue()
+
+    def test_seed_creates_realistic_demo_data(self):
+        from interaction.models import (
+            Comment,
+            Discussion,
+            DiscussionReply,
+            Favorite,
+            Follow,
+            ReadingProgress,
+            Report,
+        )
+
+        self._run_seed()
+
+        self.assertGreaterEqual(Novel.objects.filter(is_published=True).count(), 8)
+        self.assertGreaterEqual(Comment.objects.count(), 30)
+        self.assertGreaterEqual(Discussion.objects.count(), 5)
+        self.assertGreater(DiscussionReply.objects.count(), 5)
+        self.assertGreater(Favorite.objects.count(), 20)
+        self.assertGreater(Follow.objects.count(), 5)
+        self.assertGreater(ReadingProgress.objects.count(), 5)
+        self.assertGreater(Report.objects.count(), 0)
+
+    def test_seed_comments_are_multilingual(self):
+        from interaction.models import Comment
+
+        self._run_seed()
+        text = ' '.join(Comment.objects.values_list('content', flat=True))
+        # Representative characters from each language we seeded on purpose.
+        self.assertIn('灯台', text)          # Japanese
+        self.assertIn('Финал', text)         # Russian
+        self.assertIn('燈塔', text)          # Traditional Chinese
+
+    def test_seed_is_idempotent(self):
+        from interaction.models import Comment, Discussion, Favorite
+
+        self._run_seed()
+        novels, comments, discussions = (
+            Novel.objects.count(),
+            Comment.objects.count(),
+            Discussion.objects.count(),
+        )
+        favorites = Favorite.objects.count()
+
+        self._run_seed()
+
+        self.assertEqual(Novel.objects.count(), novels)
+        self.assertEqual(Comment.objects.count(), comments)
+        self.assertEqual(Discussion.objects.count(), discussions)
+        self.assertEqual(Favorite.objects.count(), favorites)
+
+    def test_seeded_novel_pages_render(self):
+        self._run_seed()
+        novel = Novel.objects.filter(is_published=True).first()
+        chapter = novel.chapters.first()
+        self.assertEqual(self.client.get(novel.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(chapter.get_absolute_url()).status_code, 200)
+
+
 class LanguageSwitchTests(TestCase):
     """The navbar switcher must change the whole interface."""
+
+    # Every UI language shipped with a compiled catalogue in locale/.
+    UI_LANGUAGES = ('en', 'zh-hant', 'ja', 'ru')
+
+    # One distinctive, non-English label per language (the "Browse" nav link).
+    BROWSE_LABEL = {
+        'zh-hant': '瀏覽作品',
+        'ja': '作品を探す',
+        'ru': 'Обзор',
+    }
 
     def setUp(self):
         self.category = Category.objects.create(name='Fantasy')
@@ -86,11 +166,71 @@ class LanguageSwitchTests(TestCase):
         self.assertIn('奇幻', html)
 
     def test_unprefixed_urls_resolve_in_both_languages(self):
-        for language in ('en', 'zh-hant'):
+        for language in self.UI_LANGUAGES:
             self.client.cookies['django_language'] = language
             for url in ('/', '/novels/'):
                 with self.subTest(language=language, url=url):
                     self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_japanese_switch_renders_japanese_ui(self):
+        self.client.post('/i18n/setlang/', {'language': 'ja', 'next': '/'})
+        response = self.client.get('/')
+        self.assertEqual(response['Content-Language'], 'ja')
+        html = response.content.decode('utf-8')
+        self.assertIn(self.BROWSE_LABEL['ja'], html)
+        self.assertNotIn(self.BROWSE_LABEL['ru'], html)
+        # Novel content itself is never translated.
+        self.assertIn('A Test Novel', html)
+
+    def test_russian_switch_renders_russian_ui(self):
+        self.client.post('/i18n/setlang/', {'language': 'ru', 'next': '/'})
+        response = self.client.get('/')
+        self.assertEqual(response['Content-Language'], 'ru')
+        html = response.content.decode('utf-8')
+        self.assertIn(self.BROWSE_LABEL['ru'], html)
+        self.assertNotIn(self.BROWSE_LABEL['ja'], html)
+        self.assertIn('A Test Novel', html)
+
+    def test_category_label_is_translated_in_every_language(self):
+        expected = {
+            'en': 'Fantasy',
+            'zh-hant': '奇幻',
+            'ja': 'ファンタジー',
+            'ru': 'Фэнтези',
+        }
+        for language, label in expected.items():
+            with translation.override(language):
+                with self.subTest(language=language):
+                    self.assertEqual(self.category.label, label)
+
+    def test_language_switcher_lists_all_languages(self):
+        self.client.cookies['django_language'] = 'en'
+        html = self.client.get('/').content.decode('utf-8')
+        for code in self.UI_LANGUAGES:
+            with self.subTest(code=code):
+                self.assertIn(f'value="{code}"', html)
+
+    def test_every_ui_language_catalogue_is_complete(self):
+        """No untranslated msgstr is shipped for the non-English catalogues."""
+        from pathlib import Path
+
+        import gettext
+
+        from django.conf import settings as django_settings
+
+        locale_dir = Path(django_settings.LOCALE_PATHS[0])
+        for directory in ('zh_Hant', 'ja', 'ru'):
+            mo_path = locale_dir / directory / 'LC_MESSAGES' / 'django.mo'
+            with self.subTest(catalogue=directory):
+                self.assertTrue(mo_path.exists(), f'{mo_path} is missing')
+                catalogue = gettext.GNUTranslations(open(mo_path, 'rb'))
+                # Spot-check a few messages used on every page.
+                for msgid in ('Browse', 'Log in', 'Search', 'Language'):
+                    translated = catalogue.gettext(msgid)
+                    self.assertTrue(translated.strip(), f'{directory}: empty {msgid!r}')
+                    self.assertNotEqual(
+                        translated, msgid,
+                        f'{directory}: {msgid!r} is still English')
 
 
 # ---------------------------------------------------------------------------

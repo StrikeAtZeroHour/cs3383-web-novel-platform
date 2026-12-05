@@ -96,6 +96,86 @@ class MyFavoritesTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
 
+class CommentReplyNotificationTests(TestCase):
+    """Replying to a comment notifies its author once, and never yourself."""
+
+    def setUp(self):
+        self.author = make_user(username='author')
+        self.reader = make_user(username='reader')
+        self.cat = Category.objects.create(name='Fantasy')
+        self.novel = make_novel(self.author, self.cat)
+        self.chapter = Chapter.objects.create(
+            novel=self.novel, title='C1', content='body', order=1)
+        self.parent = Comment.objects.create(
+            user=self.author, chapter=self.chapter, content='first')
+
+    def _reply(self, user, content='thanks'):
+        self.client.force_login(user)
+        return self.client.post(
+            f'/novels/{self.novel.pk}/chapters/1/comments/',
+            {'content': content, 'parent_id': self.parent.pk},
+        )
+
+    def test_reply_creates_notification_for_parent_author(self):
+        from .models import Notification
+
+        self._reply(self.reader)
+        notification = Notification.objects.get()
+        self.assertEqual(notification.recipient, self.author)
+        self.assertEqual(notification.kind, Notification.Kind.REPLY)
+        self.assertIn(self.novel.title, notification.message)
+
+    def test_reply_to_your_own_comment_does_not_notify(self):
+        from .models import Notification
+
+        self._reply(self.author)
+        self.assertEqual(Notification.objects.count(), 0)
+
+    def test_top_level_comment_does_not_notify(self):
+        from .models import Notification
+
+        self.client.force_login(self.reader)
+        self.client.post(
+            f'/novels/{self.novel.pk}/chapters/1/comments/',
+            {'content': 'standalone'},
+        )
+        self.assertEqual(Notification.objects.count(), 0)
+
+
+class DiscussionReplyNotificationTests(TestCase):
+    """Replies on the discussion board notify the thread author."""
+
+    def setUp(self):
+        from .models import Discussion
+
+        self.author = make_user(username='op')
+        self.reader = make_user(username='responder')
+        self.discussion = Discussion.objects.create(
+            user=self.author, title='Thread', body='Body')
+
+    def test_reply_notifies_thread_author(self):
+        from .models import Notification
+
+        self.client.force_login(self.reader)
+        self.client.post(
+            f'/discussions/{self.discussion.pk}/reply/',
+            {'content': 'Great point'},
+        )
+        notification = Notification.objects.get()
+        self.assertEqual(notification.recipient, self.author)
+        self.assertIn(self.discussion.title, notification.message)
+
+    def test_author_reply_does_not_notify_self(self):
+        from .models import Notification
+
+        self.client.force_login(self.author)
+        self.client.post(
+            f'/discussions/{self.discussion.pk}/reply/',
+            {'content': 'Adding a note'},
+        )
+        self.assertEqual(Notification.objects.count(), 0)
+
+
 class CommentCreateTests(TestCase):
     """INT-COMMENT: posting a comment persists with correct owner/chapter."""
 
@@ -510,6 +590,16 @@ from django.core.cache import cache
 from interaction import translation as translation_mod
 
 
+def _patch_backends(google_json=None, deep_translator=None):
+    """Swap one or both translation backends for the duration of a test."""
+    replacements = {}
+    if google_json is not None:
+        replacements['_translate_with_google_json'] = google_json
+    if deep_translator is not None:
+        replacements['_translate_with_deep_translator'] = deep_translator
+    return mock.patch.multiple(translation_mod, **replacements)
+
+
 class TranslationServiceTests(TestCase):
     """interaction/translation.py: language mapping, caching, failures."""
 
@@ -520,6 +610,16 @@ class TranslationServiceTests(TestCase):
         from django.utils import translation
         with translation.override("zh-hant"):
             self.assertEqual(translation_mod.target_language_code(), "zh-TW")
+
+    def test_target_language_code_maps_japanese(self):
+        from django.utils import translation
+        with translation.override("ja"):
+            self.assertEqual(translation_mod.target_language_code(), "ja")
+
+    def test_target_language_code_maps_russian(self):
+        from django.utils import translation
+        with translation.override("ru"):
+            self.assertEqual(translation_mod.target_language_code(), "ru")
 
     def test_target_language_code_defaults_to_en(self):
         from django.utils import translation
@@ -533,15 +633,11 @@ class TranslationServiceTests(TestCase):
     def test_translate_text_uses_backend_and_caches(self):
         calls = {"n": 0}
 
-        class FakeTranslator:
-            def __init__(self, source, target):
-                self.target = target
+        def fake_backend(text, target):
+            calls["n"] += 1
+            return f"[{target}] {text}"
 
-            def translate(self, text):
-                calls["n"] += 1
-                return f"[{self.target}] {text}"
-
-        with mock.patch("deep_translator.GoogleTranslator", FakeTranslator):
+        with _patch_backends(google_json=fake_backend):
             first = translation_mod.translate_text("hello", target="zh-TW")
             second = translation_mod.translate_text("hello", target="zh-TW")
         self.assertEqual(first, "[zh-TW] hello")
@@ -549,14 +645,10 @@ class TranslationServiceTests(TestCase):
         self.assertEqual(calls["n"], 1)
 
     def test_translate_text_raises_on_backend_error(self):
-        class BoomTranslator:
-            def __init__(self, source, target):
-                pass
+        def boom(text, target):
+            raise RuntimeError("network down")
 
-            def translate(self, text):
-                raise RuntimeError("network down")
-
-        with mock.patch("deep_translator.GoogleTranslator", BoomTranslator):
+        with _patch_backends(google_json=boom, deep_translator=boom):
             with self.assertRaises(translation_mod.TranslationError):
                 translation_mod.translate_text("hello", target="zh-TW")
 
@@ -575,14 +667,7 @@ class CommentTranslateEndpointTests(TestCase):
             user=self.user, chapter=self.chapter, content="Bonjour le monde")
 
     def test_translate_returns_json(self):
-        class FakeTranslator:
-            def __init__(self, source, target):
-                pass
-
-            def translate(self, text):
-                return "Hello world"
-
-        with mock.patch("deep_translator.GoogleTranslator", FakeTranslator):
+        with _patch_backends(google_json=lambda text, target: "Hello world"):
             r = self.client.post(f"/comments/{self.comment.pk}/translate/")
         self.assertEqual(r.status_code, 200)
         data = r.json()
@@ -598,14 +683,10 @@ class CommentTranslateEndpointTests(TestCase):
         self.assertEqual(r.status_code, 404)
 
     def test_translate_backend_failure_returns_502(self):
-        class BoomTranslator:
-            def __init__(self, source, target):
-                pass
+        def boom(text, target):
+            raise RuntimeError("fail")
 
-            def translate(self, text):
-                raise RuntimeError("fail")
-
-        with mock.patch("deep_translator.GoogleTranslator", BoomTranslator):
+        with _patch_backends(google_json=boom, deep_translator=boom):
             r = self.client.post(f"/comments/{self.comment.pk}/translate/")
         self.assertEqual(r.status_code, 502)
         self.assertFalse(r.json()["ok"])
@@ -990,6 +1071,156 @@ class DiscussionReplyLikeRemoveTests(TestCase):
         self.assertFalse(reply.likes.filter(pk=user.pk).exists())
 
 
+class _FakeResponse:
+    """Minimal stand-in for ``requests.Response`` used by the backend tests."""
+
+    def __init__(self, status_code=200, json_data=None, text='', encoding=None):
+        self.status_code = status_code
+        self._json_data = json_data
+        self.text = text
+        self.encoding = encoding
+
+    def json(self):
+        if self._json_data is None:
+            raise ValueError('not json')
+        return self._json_data
+
+
+GOOGLE_JSON_BODY = [
+    [
+        ['你好世界，', 'Hello world, ', None, None],
+        ['這是一個測試。', 'this is a test.', None, None],
+    ],
+    None,
+    'en',
+]
+
+
+class GoogleJsonBackendTests(TestCase):
+    """interaction/translation.py: the JSON backend itself (no network)."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_joins_all_translated_segments(self):
+        resp = _FakeResponse(json_data=GOOGLE_JSON_BODY)
+        with mock.patch.object(translation_mod.requests, 'get', return_value=resp):
+            out = translation_mod._translate_with_google_json(
+                'Hello world, this is a test.', 'zh-TW')
+        self.assertEqual(out, '你好世界，這是一個測試。')
+
+    def test_sends_expected_query_parameters(self):
+        resp = _FakeResponse(json_data=GOOGLE_JSON_BODY)
+        with mock.patch.object(translation_mod.requests, 'get', return_value=resp) as get:
+            translation_mod._translate_with_google_json('hi', 'zh-TW')
+        args, kwargs = get.call_args
+        self.assertEqual(args[0], translation_mod._JSON_ENDPOINT)
+        params = kwargs['params']
+        self.assertEqual(params['client'], 'gtx')
+        self.assertEqual(params['sl'], 'auto')
+        self.assertEqual(params['tl'], 'zh-TW')
+        self.assertEqual(params['q'], 'hi')
+        self.assertEqual(kwargs['timeout'], translation_mod._REQUEST_TIMEOUT)
+
+    def test_rate_limit_429(self):
+        with mock.patch.object(translation_mod.requests, 'get',
+                               return_value=_FakeResponse(status_code=429)):
+            with self.assertRaises(translation_mod.TranslationError) as ctx:
+                translation_mod._translate_with_google_json('hi', 'en')
+        self.assertIn('rate limit', str(ctx.exception))
+
+    def test_bad_request_400_reports_status(self):
+        with mock.patch.object(translation_mod.requests, 'get',
+                               return_value=_FakeResponse(status_code=400)):
+            with self.assertRaises(translation_mod.TranslationError) as ctx:
+                translation_mod._translate_with_google_json('x' * 20000, 'en')
+        self.assertIn('400', str(ctx.exception))
+
+    def test_server_error_500_reports_status(self):
+        with mock.patch.object(translation_mod.requests, 'get',
+                               return_value=_FakeResponse(status_code=500)):
+            with self.assertRaises(translation_mod.TranslationError) as ctx:
+                translation_mod._translate_with_google_json('hi', 'en')
+        self.assertIn('500', str(ctx.exception))
+
+    def test_html_error_page_is_not_parsed_as_json(self):
+        html = '<!DOCTYPE html><html><title>Error 400</title></html>'
+        with mock.patch.object(translation_mod.requests, 'get',
+                               return_value=_FakeResponse(status_code=200, text=html)):
+            with self.assertRaises(translation_mod.TranslationError):
+                translation_mod._translate_with_google_json('hi', 'en')
+
+    def test_unexpected_json_shape_is_rejected(self):
+        with mock.patch.object(translation_mod.requests, 'get',
+                               return_value=_FakeResponse(json_data={'oops': 1})):
+            with self.assertRaises(translation_mod.TranslationError):
+                translation_mod._translate_with_google_json('hi', 'en')
+
+
+class TranslationFallbackTests(TestCase):
+    """translate_text: backend order, fallback, and cache separation."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_falls_back_to_deep_translator_when_json_fails(self):
+        def broken(text, target):
+            raise translation_mod.TranslationError('rate limit reached')
+
+        def works(text, target):
+            return f'[fallback {target}] {text}'
+
+        with _patch_backends(google_json=broken, deep_translator=works):
+            out = translation_mod.translate_text('hello', target='zh-TW')
+        self.assertEqual(out, '[fallback zh-TW] hello')
+
+    def test_both_backends_failing_reports_last_error(self):
+        def rate_limited(text, target):
+            raise translation_mod.TranslationError('rate limit reached')
+
+        def unavailable(text, target):
+            raise translation_mod.TranslationError(
+                'Translation service is unavailable.')
+
+        with _patch_backends(google_json=rate_limited, deep_translator=unavailable):
+            with self.assertRaises(translation_mod.TranslationError) as ctx:
+                translation_mod.translate_text('hello', target='zh-TW')
+        self.assertEqual(str(ctx.exception), 'Translation service is unavailable.')
+
+    def test_different_target_languages_do_not_share_cache(self):
+        calls = []
+
+        def fake(text, target):
+            calls.append(target)
+            return f'{target}:{text}'
+
+        with _patch_backends(google_json=fake):
+            tw = translation_mod.translate_text('hello', target='zh-TW')
+            en = translation_mod.translate_text('hello', target='en')
+            tw_again = translation_mod.translate_text('hello', target='zh-TW')
+        self.assertEqual(tw, 'zh-TW:hello')
+        self.assertEqual(en, 'en:hello')
+        self.assertEqual(tw_again, tw)
+        self.assertEqual(calls, ['zh-TW', 'en'])
+
+    def test_no_backend_enabled_raises_unavailable(self):
+        with mock.patch.object(translation_mod, '_backend_enabled', return_value=False):
+            with self.assertRaises(translation_mod.TranslationError) as ctx:
+                translation_mod.translate_text('hello', target='en')
+        self.assertIn('unavailable', str(ctx.exception))
+
+    def test_deleted_comment_cannot_be_translated(self):
+        user = make_user(username='deletedtx')
+        cat = Category.objects.create(name='Fantasy')
+        novel = make_novel(user, cat, title='DelTx')
+        chapter = Chapter.objects.create(novel=novel, title='c', content='x', order=1)
+        comment = Comment.objects.create(
+            user=user, chapter=chapter, content='Bonjour', is_active=False)
+        with _patch_backends(google_json=lambda text, target: 'Hello'):
+            r = self.client.post(f'/comments/{comment.pk}/translate/')
+        self.assertEqual(r.status_code, 404)
+
+
 class TranslationEdgeTests(TestCase):
     """interaction/translation.py uncovered branches (lines 62, 81)."""
 
@@ -1004,15 +1235,9 @@ class TranslationEdgeTests(TestCase):
                 translation_mod.translate_text("hi")
 
     def test_empty_result_raises(self):
-        # line 81: backend returns empty string -> TranslationError
-        class EmptyTranslator:
-            def __init__(self, source, target):
-                pass
-
-            def translate(self, text):
-                return ""
-
-        with mock.patch("deep_translator.GoogleTranslator", EmptyTranslator):
+        # backend returns empty string -> TranslationError
+        with _patch_backends(google_json=lambda text, target: "",
+                             deep_translator=lambda text, target: ""):
             with self.assertRaises(translation_mod.TranslationError):
                 translation_mod.translate_text("hi", target="zh-TW")
 
