@@ -28,7 +28,9 @@ jobs:
       - name: Compile translations
         working-directory: src
         run: |
-          python -m tools.compile_po ../locale/zh_Hant/LC_MESSAGES/django.po
+          for lang in zh_Hant ja ru; do
+            python -m tools.compile_po "../locale/$lang/LC_MESSAGES/django.po"
+          done
 
       - name: Run tests with coverage
         working-directory: src
